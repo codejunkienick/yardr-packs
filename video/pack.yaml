@@ -1,0 +1,82 @@
+# Video line for yardr: a short film made by code with Remotion, storyboard
+# first, then the MP4. A bead of type video carries a brief naming the format,
+# exact size, length and material. A maker storyboards the brief with one still
+# per shot, a person lets the storyboard through, the maker renders the MP4 and
+# checks its frames, and the person holds the MP4. Nothing lands.
+# Like the starter pack it names no agent product, model, depot, person or
+# secret: the import asks, and they stay in the yard. The format is the
+# starter's (packs/starter/pack.yaml, docs/packs.md in the yardr repository).
+
+name: video
+
+# api: 9 adds `needs`, which declares the tools filming calls so a missing tool
+# shows in pack check, pack apply, pack needs and doctor.
+api: 9
+
+# The kind of depot the line is for: the storyboard, Remotion project and MP4
+# are committed on the bead's branch.
+kind: git
+
+# The setup notes, for the operator: the import, the agent it asks for and the
+# tools check. pack check and pack apply print them.
+setup: SETUP.md
+
+# One flow, for beads of type video, beside the flow the depot follows for its
+# own work: this line has none without a type. The type is the line's own
+# because a type follows one flow, so reusing another type would re-point
+# depots already following that flow.
+#
+# There is no assembly stage. The storyboard, Remotion project, MP4 and frame
+# sheet stay on the bead's branch and on its notes: landing them on the base
+# would put a render project and binary media in the repository's history. A
+# bead ends at picked, where the person holds the MP4 from the note and branch.
+#
+# Rounds are not limited. The only way back is a person's move from pick, with
+# a note that says what to change, so a person decides each round.
+flows:
+  video:
+    type: video
+    stages:
+      backlog: { group: backlog,      file: flows/video/backlog.md, manual: [film] }
+      film:    { group: video-makers, file: flows/video/film.md,    outcomes: { done: pick, storyboard: pick, question: pick }, manual: [backlog] }
+      pick:    { group: decisions,    file: flows/video/pick.md,    manual: [picked, film, backlog] }
+      picked:  { end: true }
+
+# The video makers are a group of this line's own. A line names a group
+# together with its role, so reusing builders or another line's group would aim
+# those agents at a video maker's prompt. The import makes
+# <depot>-video-makers and asks which agent runs it. One bead at a time: each
+# installs Remotion and renders through headless Chrome. A yard that wants more
+# raises the limit with `yardr group set`. backlog and decisions are the yard's
+# two people groups, which the import reuses.
+groups:
+  video-makers: { agent: roles/video-maker.md, limit: 1 }
+  backlog:      { people: true }
+  decisions:    { people: true }
+
+# The maker's role tells it to mail {{yardmaster}}, so the line names the crew
+# member, as the starter does. It hears a bead enter pick, a bead close, and
+# the events that need someone. The line carries no role for it: the yardmaster
+# keeps the prompt it has.
+crew:
+  yardmaster:
+    hears:
+      events: [attention]
+      stages: [pick]
+      done: true
+
+# Each tool is called by flows/video/film.md: git clones the shot library and
+# commits; node runs Remotion and the stills script; npm installs Remotion;
+# ffmpeg and ffprobe check the render and make the contact sheet; chrome makes
+# the storyboard stills and renders the film. No version check is added: the
+# stage pins Remotion in the project's lockfile.
+needs:
+  - git
+  - node
+  - npm
+  - ffmpeg
+  - ffprobe
+  - name: chrome
+    any: [google-chrome, google-chrome-stable, chromium, chromium-browser,
+          "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+    env: SHOT_CHROME

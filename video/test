@@ -1,0 +1,82 @@
+#!/bin/sh
+# The video line's tests: what the gate runs beside yardr pack check.
+# Needs no network, no secret and no yardr, and is done in well under a second.
+set -u
+cd "$(dirname "$0")" || exit 1
+fail=0
+
+ok() {
+  if [ "$2" = 0 ]; then echo "test: $1 ok"; else echo "test: $1 FAILED${3:+: $3}"; fail=1; fi
+}
+has() { grep -qF -- "$2" "$1"; }
+
+role=roles/video-maker.md
+
+# ---- the stage files --------------------------------------------------------
+for s in backlog film pick; do
+  f=flows/video/$s.md
+  head -1 "$f" | grep -q '^summary: .'
+  ok "$f: opens with a summary line" $?
+done
+
+awk '/^## /{sec=$0} END{exit !(sec == "## Ask")}' flows/video/pick.md \
+  && grep -q '^kind: moves$' flows/video/pick.md
+ok "flows/video/pick.md: ends in ## Ask with kind: moves" $?
+
+# shellcheck disable=SC2016
+for t in '- `storyboard`:' '- `done`:' '- `question`:' '--ignore-scripts' \
+         '1152363da5c824b32dba6d8a2ef7f935b677e445' \
+         'video/out/<bead>.mp4' '--window-size=<W>,<H>' '--screenshot='; do
+  has flows/video/film.md "$t"
+  ok "flows/video/film.md: names '$t'" $?
+done
+
+# ---- the role ---------------------------------------------------------------
+bytes=$(wc -c < "$role" | tr -d ' ')
+rc=1; if [ "$bytes" -le 3000 ]; then rc=0; fi
+ok "$role: at most 3000 bytes ($bytes)" "$rc"
+# shellcheck disable=SC2016
+for t in '`Plan`' '`yard/<bead>`' '{{yardmaster}}' 'yardr bead done <id>' 'title'; do
+  has "$role" "$t"
+  ok "$role: carries '$t'" $?
+done
+
+# ---- pack.yaml --------------------------------------------------------------
+yaml=$(grep -v '^ *#' pack.yaml)
+y() { printf '%s\n' "$yaml" | grep -q "$@"; }
+
+y '^api: 9$'
+ok "pack.yaml: api is 9" $?
+y '^    type: video$'
+ok "pack.yaml: flow is for type video" $?
+y 'backlog: { group: backlog,      file: flows/video/backlog.md, manual: \[film\] }'
+ok "pack.yaml: backlog moves by hand to film" $?
+y 'film:    { group: video-makers, file: flows/video/film.md,    outcomes: { done: pick, storyboard: pick, question: pick }, manual: \[backlog\] }'
+ok "pack.yaml: film stage routes to video-makers with done, storyboard and question to pick" $?
+y 'pick:    { group: decisions,    file: flows/video/pick.md,    manual: \[picked, film, backlog\] }'
+ok "pack.yaml: pick moves by hand to picked, film or backlog" $?
+y 'picked:  { end: true }'
+ok "pack.yaml: flow ends at picked" $?
+y 'video-makers: { agent: roles/video-maker.md, limit: 1 }'
+ok "pack.yaml: video-makers group has limit 1" $?
+! y 'builders'
+ok "pack.yaml: no builders group" $?
+! y 'run:'
+ok "pack.yaml: no run: script group" $?
+y 'stages: \[pick\]'
+ok "pack.yaml: yardmaster hears pick" $?
+! y '^    role:'
+ok "pack.yaml: yardmaster carries no role" $?
+
+for need in '^  - git$' '^  - node$' '^  - npm$' '^  - ffmpeg$' '^  - ffprobe$' \
+            '^  - name: chrome$' '^    env: SHOT_CHROME$'; do
+  y "$need"
+  ok "pack.yaml: needs matches $need" $?
+done
+
+# ---- closed -----------------------------------------------------------------
+! grep -n 'THIRD_PARTY_NOTICES\|README\|SETUP\.md' "$role" flows/video/*.md
+ok "role and stage files: point at no file of the pack that the import leaves behind" $?
+
+if [ "$fail" = 0 ]; then echo "test: video: all ok"; else echo "test: video: FAILED"; fi
+exit $fail
