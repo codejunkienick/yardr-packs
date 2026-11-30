@@ -9,8 +9,9 @@ The commands call the depot `studio` and the pack's directory (the `visuals`
 directory of the yardr-packs checkout) `<pack dir>`. Change both to yours.
 
 The designer's shots need two things on the yard's machine: headless Chrome
-(Google Chrome in `/Applications`, `google-chrome` or `chromium` on the PATH, or
-a path in `SHOT_CHROME`), run directly at the brief's exact size, and `python3`.
+(Google Chrome in `/Applications`, `google-chrome`, `google-chrome-stable`,
+`chromium` or `chromium-browser` on the PATH, or a path in `SHOT_CHROME`), run
+directly at the brief's exact size, and `python3`.
 The directions load their typefaces from CDNs, so the machine needs the network
 while a designer works.
 
@@ -24,17 +25,18 @@ prints the host the yard's edge gave the watch where the yard
 is linked to an edge that gives one, and the path `/preview/<app>/` on the yard
 otherwise.
 
-1. **The machine.** Each command below is one thing to type, in a block of its
-   own. The first finds Chrome. The second prints the first line of the page on
-   the watch, and on a yardr that has no watch says `no doc named "watch"`. Its
-   designers get no `opens at` line from the command, and put what it printed
-   on their notes in place of the addresses. Where the yardr has the watch
-   but not the flag (before 11 November 2026) the command refuses `--through`
-   with an error, and its designers put the error on their notes the same
-   way:
-   ```sh
-   command -v google-chrome google-chrome-stable chromium chromium-browser; ls "/Applications/Google Chrome.app" >/dev/null && echo macOS Chrome
-   ```
+1. **The machine.** The shots call headless Chrome and `python3` (3.9 or
+   later), and the pack's `needs` name both, so the yard can say when one is
+   missing: the plan of step 2, `yardr pack needs visuals` (step 3) and
+   `yardr doctor` each do. The pack is written for pack API 9, which yardr
+   reads from 28 November 2026 (yardr fdac3ba; v0.20.0 and older read up to API
+   8). A yardr older than that refuses the pack and says to upgrade yardr. The
+   command below prints the first line of the page on the watch, and on a yardr
+   that has no watch says `no doc named "watch"`. Its designers get no
+   `opens at` line from the command, and put what it printed on their notes in
+   place of the addresses. Where the yardr has the watch but not the flag
+   (before 11 November 2026) the command refuses `--through` with an error, and
+   its designers put the error on their notes the same way:
    ```sh
    yardr docs watch | head -1
    ```
@@ -43,12 +45,14 @@ otherwise.
    yardr pack check <pack dir> --depot studio
    ```
    It lists the flow `visuals.visual`, the pointer that makes it the flow of
-   type `visual`, the routes of its stages, the group `studio-visual-designers`
-   and the questions the next step asks. A depot that follows the webdesign
-   pack's mockup flow keeps it: that flow is for the type `mockup`, and this
-   one is for `visual`. Read the `crew` lines too: the `yardmaster` itself is
-   unchanged, and the plan creates its two subscriptions, a bead entering
-   `pick` and a bead closing.
+   type `visual`, the routes of its stages, the group `studio-visual-designers`,
+   the two needs and the questions the next step asks. A need is `ok` where the
+   machine has the program and `missing` where it has none; `python3` shows
+   `not run` in place of `ok`, because its version check runs once the line is
+   imported. A depot that follows the webdesign pack's mockup flow keeps it:
+   that flow is for the type `mockup`, and this one is for `visual`. Read the
+   `crew` lines too: the `yardmaster` itself is unchanged, and the plan creates
+   its two subscriptions, a bead entering `pick` and a bead closing.
 3. **Import it.** The import asks which agent runs `studio-visual-designers`:
    its kind, its model and its permission arguments. A designer runs shell
    commands (git, Chrome, yardr) and opens PNGs to look at its own work, so
@@ -69,7 +73,16 @@ otherwise.
    whose crew member is not called `yardmaster` says which one takes it, with
    `--crew yardmaster=<name>`. An agent group the yard already has can take the
    designers' place, with `--group visual-designers=<group>`: its own prompt
-   stays, and the pack's role is installed and read by nobody.
+   stays, and the pack's role is installed and read by nobody. The import ends
+   with a line for each need the machine lacks. To check again, after
+   installing one, run the command below. It reads the yard's record of the
+   line, so it works once the line is imported: before that it says
+   `no imported line named "visuals"`. It prints `ok` or `missing` for each
+   need, and the version `python3` printed beside its `ok`; a `python3` older
+   than 3.9 shows `missing` too:
+   ```sh
+   yardr pack needs visuals
+   ```
 4. **Make a bead.** The brief is the bead's body: the format, the size (exact
    pixels for screen, the trim size for print), the subject, the audience, the
    job, the words, what the brief fixes, reference work and what is not wanted.

@@ -95,10 +95,17 @@ shots are the record.
   the events that need someone. The pack carries no role for it, so the
   yardmaster keeps its prompt.
 - **On the yard's machine**, for the shots: headless Chrome (Google Chrome in
-  `/Applications`, `google-chrome` or `chromium` on the PATH, or a path in
-  `SHOT_CHROME`), `python3` and a yardr checkout to read. The directions load
-  their typefaces from CDNs, so the machine needs the network while a designer
-  works.
+  `/Applications`, `google-chrome`, `google-chrome-stable`, `chromium` or
+  `chromium-browser` on the PATH, or a path in `SHOT_CHROME`), `python3` (3.9
+  or later) and a yardr checkout to read. The directions load their typefaces
+  from CDNs, so the machine needs the network while a designer works. The
+  first two are the pack's `needs`: `pack check`, `pack apply`, `yardr pack
+  needs visuals` and `yardr doctor` report when a program is missing.
+- **A yardr that reads pack API 9**, for `needs` (yardr fdac3ba, 28 November
+  2026, and after). A yardr that reads less refuses the pack and says to
+  upgrade yardr: v0.20.0 and older read up to API 8, and say `api: this pack is
+  written for pack API 9, and this yardr reads up to 8: upgrade yardr (yardr
+  upgrade)`.
 - **A yardr with `yardr preview watch`**, for the watch (yardr d06d62f, 11
   November 2026, and after). `yardr docs watch` prints its page on a yardr that
   has the command and names the pages it has on one that does not. On an older
@@ -124,8 +131,8 @@ also the members of `backlog` and `decisions`
 
 ## Files
 
-- `pack.yaml`: the flow, the groups that work it and the crew member its role
-  names.
+- `pack.yaml`: the flow, the groups that work it, the crew member its role
+  names and the `needs` of the shots.
 - `flows/visual/`: a stage file for each stage a bead waits or is worked in.
   What a stage needs to be true is here, and how a designer works is in the role.
 - `roles/visual-designer.md`: the designer's role. It holds the work in five
@@ -140,7 +147,8 @@ never has them.
 ## Runtimes
 
 The pack has no program of its own beyond `test`, which needs `sh` and `grep`.
-The designer's steps use `git`, `file` and headless Chrome run directly.
+The designer's steps use `git`, `file`, headless Chrome run directly and
+`python3` (3.9 or later, for the print wrapper of an SVG direction).
 
 ## Testing
 
@@ -157,6 +165,12 @@ second. It is text, so it pins what a later edit could lose without a sound:
   `backlog.md` names the size, and `pick.md` has the card of its moves;
 - the decisions of `pack.yaml`: the pack's own type and group, no script group,
   the yardmaster hearing `pick` and carrying no role;
+- `api: 9` and the two `needs`: chrome with `SHOT_CHROME`, then the names and
+  the macOS application the role looks for it under, and python3 with its check
+  from 3.9;
+- `SETUP.md` step 1 names `yardr pack needs visuals` and the API an older
+  yardr refuses the pack for, and no step gives a shell line to find Chrome by
+  hand;
 - no role or stage file points at a file the import does not install.
 
 ## What was checked, and what was not
@@ -191,6 +205,20 @@ nothing but `HOME` and `PATH`, hand-walked throughout so that no agent started
   address rules, the type, the group, the limit, an added script group, a crew
   role, an exit line, the pick card, and a link to a file the import leaves
   behind.
+- `needs`, in a scratch yard of its own (`env -i`, its own home) on yardr
+  c7e3597, main after yardr-nh0r. `pack check` lists `chrome: ok` and
+  `python3: not run (its check runs when the line is applied)`. After the
+  import `yardr pack needs visuals` says `ok` for chrome and `ok 3.9.6`
+  (Xcode's python3) or `ok 3.14.6` for python3. With no python3 on the PATH it
+  says `missing`, as the import's last line and `yardr doctor`'s note do. Before
+  the import it says `no imported line named "visuals"`. yardr v0.20.0, built
+  from its tag, refuses the pack at `api:` with `this pack is written for pack
+  API 9, and this yardr reads up to 8`.
+- The new rows of the test break on each of 12 changes made to a copy, one at a
+  time: `api: 9`, the `needs` key, chrome's name, its `env`, a name dropped from
+  its `any` list, its macOS path, python3's name, its 3.9 floor, SETUP.md
+  losing the command (everywhere, or in step 1 alone) or the API number, and
+  SETUP.md giving the Chrome shell line again.
 
 Not checked:
 
@@ -201,6 +229,12 @@ Not checked:
   addresses reach the person in time, is as the docs describe.
 - Shots on a machine other than a Mac with Google Chrome. The role looks for
   Chrome and Chromium elsewhere, and has not been run there.
+- Chrome as `missing`. The machine of the trial has Google Chrome in
+  `/Applications`, so every run saw `ok` for it, and `env` and `any` were not
+  run against a machine without it.
+- A real python3 older than 3.9. A stand-in that fails as the check does there
+  (the version on stdout, exit 1) shows `missing` with no reason, because yardr
+  shows only the first line of stderr when a check fails.
 
 ## Left out
 
