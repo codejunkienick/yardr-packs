@@ -85,4 +85,4 @@ needs:
           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
     env: SHOT_CHROME
   - name: python3
-    check: [python3, -c, "import sys; print(sys.version.split()[0]); sys.exit(sys.version_info < (3, 9))"]
+    check: [python3, -c, "import sys; print(sys.version.split()[0]); sys.exit(None if sys.version_info >= (3, 9) else 'python3 is older than 3.9')"]

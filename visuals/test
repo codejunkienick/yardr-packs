@@ -122,7 +122,7 @@ y -F '    any: [google-chrome, google-chrome-stable, chromium, chromium-browser,
 ok "pack.yaml: chrome is looked for under the role's four names first" $?
 y -F '          "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]'
 ok "pack.yaml: and then at the macOS application" $?
-y -F 'check: [python3, -c, "import sys; print(sys.version.split()[0]); sys.exit(sys.version_info < (3, 9))"]'
+y -F "check: [python3, -c, \"import sys; print(sys.version.split()[0]); sys.exit(None if sys.version_info >= (3, 9) else 'python3 is older than 3.9')\"]"
 ok "pack.yaml: python3's check passes from 3.9" $?
 for f in SETUP.md README.md; do
   has "$f" 'google-chrome-stable' && has "$f" 'chromium-browser'

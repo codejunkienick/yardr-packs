@@ -232,9 +232,10 @@ Not checked:
 - Chrome as `missing`. The machine of the trial has Google Chrome in
   `/Applications`, so every run saw `ok` for it, and `env` and `any` were not
   run against a machine without it.
-- A real python3 older than 3.9. A stand-in that fails as the check does there
-  (the version on stdout, exit 1) shows `missing` with no reason, because yardr
-  shows only the first line of stderr when a check fails.
+- A real python3 older than 3.9. A stand-in that runs the check's script as a
+  3.8 (`sys.version_info` set to 3.8.0) shows `python3: missing (python3 is
+  older than 3.9)` on yardr 69b5fecfb: the script exits with its reason, which
+  goes to stderr, and its first line is all yardr shows when a check fails.
 
 ## Left out
 

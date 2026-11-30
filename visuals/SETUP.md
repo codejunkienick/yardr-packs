@@ -79,7 +79,7 @@ otherwise.
    line, so it works once the line is imported: before that it says
    `no imported line named "visuals"`. It prints `ok` or `missing` for each
    need, and the version `python3` printed beside its `ok`; a `python3` older
-   than 3.9 shows `missing` too:
+   than 3.9 shows `missing` with its reason, `(python3 is older than 3.9)`:
    ```sh
    yardr pack needs visuals
    ```
