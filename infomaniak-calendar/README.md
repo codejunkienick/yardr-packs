@@ -163,10 +163,22 @@ Checked offline, by `./test` and the gate:
   nobody notified;
 - the grants SETUP.md teaches, the check call, and `source check` finding
   `edit`'s program;
-- that `yardr bead ask ... --secret infomaniak-calendar` and the grant card
-  `--run "source grant infomaniak-calendar ..."` are taken, and that
-  `--setup infomaniak-calendar` is refused, with yardr build `f17535e92091` in a
-  scratch yard (SETUP.md step 3 says why).
+- the cards SETUP.md names, in a scratch yard on 1 December 2026 (yardr build
+  `0bf7e9c50b19`), with the pack applied from a clean checkout. Asked as the
+  yardmaster, `--setup infomaniak-calendar --crew yardmaster` is taken: the
+  card carries the token `INFOMANIAK_CALENDAR_TOKEN` to type unseen, the
+  declaration and `build-edit` whole, and one option per preset, `read`,
+  `create` and `everything`. Asked by the operator it is refused ("needs no
+  approval: the operator applies, keys and grants it in a terminal"), and a
+  preset on the command line is refused ("no embedded connector declares it, so
+  no preset names its calls"). `--setup infomaniak-calendar --group reviewers`
+  and a card for `--run "source grant infomaniak-calendar read --group
+  reviewers"` are taken. The card is refused once the checkout holds an
+  uncommitted file, a new one included, or is at another commit than the apply
+  was made at, a commit that changes another pack's directory included, and
+  taken again when the file is gone. No card was answered: an answer is typed at
+  a terminal, and the yard then tries the token with `calendars` against
+  Infomaniak.
 
 The fixtures in `testdata/answers` are shaped after that client's code and tests,
 and are **not recorded from the service**. The client shows the fields it reads and
@@ -212,5 +224,4 @@ On purpose: kMeet's call that schedules a meeting with its calendar event (later
 one more update); the CalDAV fallback at `sync.infomaniak.com` (a bead of its own,
 only if these calls prove unstable); a mint (the token lasts until it is revoked
 and is switched off after a year unused); a delete; attendees; rooms; the address
-book; the profile; a webhook, which the service has none of for the calendar; and
-the single setup card, which yardr gives only to a pack it embeds.
+book; the profile; and a webhook, which the service has none of for the calendar.

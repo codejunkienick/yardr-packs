@@ -158,6 +158,22 @@ reading it back; and `normalize`'s envelopes byte for byte. The
 tokens are made up in the test and thrown away. No network leaves
 the machine but loopback, and the test needs no secret.
 
+The setup card, in a scratch yard on 1 December 2026 (yardr build
+`0bf7e9c50b19`), asked as the yardmaster with the pack applied from a
+clean checkout: `--setup infomaniak-chat --crew yardmaster` is taken,
+and carries the declaration as committed, with `https://example.kchat.infomaniak.com`
+as its address and `whoami` as its check call, the token
+`INFOMANIAK_CHAT_TOKEN` to type unseen, and one option per preset,
+`read` and `post`. It makes no hook. With SETUP.md step 2's copy of
+the declaration added, the same ask is refused for the uncommitted file;
+with the copy ignored by git it is taken, and shows the team's address
+going back to the placeholder. Asked by the operator it is refused
+("needs no approval: the operator applies, keys and grants it in a
+terminal"), and a preset on the command line is refused ("no embedded
+connector declares it, so no preset names its calls"). No card was
+answered: an answer is typed at a terminal. So SETUP.md keeps the
+terminal apply and a card for each token, the hook and each grant.
+
 **Not tried against the live service,** and what the first live run
 (SETUP.md) must confirm:
 

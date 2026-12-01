@@ -69,8 +69,9 @@ else
 
   # -- SETUP.md says what the key is, where it is made and where calls go
   grep -q 'POSTIZ_API_KEY' SETUP.md && grep -q 'Developers' SETUP.md && grep -q 'api.postiz.com/public/v1' SETUP.md && grep -q '/api/public/v1' SETUP.md \
-    && grep -q 'source set postiz host=' SETUP.md && ! grep -q 'postiz.local.yaml' SETUP.md
-  ok "SETUP.md names the variable, the Developers tab, the cloud base and the self-hosted shape, teaches the host setting, and keeps no sed-edited copy" $?
+    && grep -q 'source set postiz host=' SETUP.md && ! grep -q 'postiz.local.yaml' SETUP.md \
+    && grep -q -e '--setup postiz' SETUP.md && ! grep -q -e 'embeds no pack' -e 'no setup card' SETUP.md
+  ok "SETUP.md names the variable, the Developers tab, the cloud base and the self-hosted shape, teaches the host setting, keeps no sed-edited copy, and teaches the setup card without saying it is refused" $?
 
   # -- the grants SETUP.md teaches, run as written. They are read out of
   # SETUP.md and not copied here: a copy would pass whatever SETUP teaches,

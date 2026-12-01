@@ -26,10 +26,14 @@ yard grants: make it for a user whose calendars the yard may touch.
    - The validity is unlimited unless you set one. A token is switched off after
      a year unused, and is revoked from the same list.
    - The manager asks for your account password, then shows the token once.
-     Copy it for step 4. It goes in no file, note or message.
-2. **Apply the pack.** As the operator, in a terminal. It shows the plan, the
-   digest and the one program the pack runs as you,
-   `infomaniak-calendar/build-edit`, which needs `curl` and `jq`, and asks:
+     Copy it for step 3 or 4. It goes in no file, note or message.
+2. **Apply the pack.** As the operator, in a terminal, from the yardr-packs
+   checkout with nothing uncommitted in it. The setup card of step 3 is refused
+   for a pack applied from a directory with an uncommitted change (a new file
+   counts) or at another commit than the apply was made at, and any commit of
+   the repository moves that, so ask for the card before the checkout moves on.
+   The apply shows the plan, the digest and the one program the pack runs as
+   you, `infomaniak-calendar/build-edit`, which needs `curl` and `jq`, and asks:
    Commands below call the pack's directory (the `infomaniak-calendar`
    directory of the yardr-packs checkout) `<pack dir>`.
    ```sh
@@ -37,42 +41,47 @@ yard grants: make it for a user whose calendars the yard may touch.
    # applied pack infomaniak-calendar to the yard: 1 created, 0 changed, 0 unchanged
    # source infomaniak-calendar is declared: 5 calls under https://api.infomaniak.com (yardr source show infomaniak-calendar)
    ```
-3. **The setup card.** There is none for this pack. `yardr bead ask <bead> -
-   --setup <pack> --crew <name>` makes one card of the apply, the account and
-   the grants, but only for a pack yardr carries in its binary, as it does
-   `google-calendar`. For a pack that is a directory, as this one is, yardr
-   answers `pack infomaniak-calendar: yardr embeds no pack of that name: a pack
-   that is a directory, a URL or an earlier import's record is the operator's
-   to apply in a terminal` (tried on 10 November 2026, with the yardr build
-   f17535e92091). So the setup is the steps around this one: the apply above,
-   the token (step 4) and the grants (step 5), which a crew member can ask for
-   on a card each. A single card would need the pack embedded in yardr, which
-   is a bead of the yardr depot.
-4. **The token, given to the yard.** The operator types it unseen: the command
-   asks for the value and shows nothing as it is typed or pasted, and the
-   yard's server writes it to
+3. **The setup card, and the token.** One card carries the token and the
+   grants. A crew member asks, and the operator answers at a terminal with
+   `yardr bead answer <bead> <ask> <n> --secret`, which picks the option `<n>`
+   and reads the token as it is typed, unseen. The card shows the declaration
+   and `build-edit` whole, as the apply does, names where the token goes,
+   `https://api.infomaniak.com`, and has one option per preset, which step 5
+   lists. It recommends `read`, the first try's:
+   ```sh
+   yardr bead ask <bead> - --setup infomaniak-calendar --crew yardmaster --recommend 1 <<'ASK'
+   Q: Set up Infomaniak Calendar for the yardmaster?
+   C: The yardmaster reads the calendars and their events. It creates and edits nothing yet.
+   W: the first try only reads; writing can follow
+   ASK
+   ```
+   On approval the yard applies the pack, writes the token to
+   `~/.yardr/sources/infomaniak-calendar.env`, and grants the preset picked.
+   The answer on the bead holds the name given and never the value. The yard
+   tries the token with the source's check call, `calendars`, before it stores
+   it: a token Infomaniak refuses stores nothing and leaves the card open
+   (`yardr docs chat`, "Setting up a pack's sources").
+4. **The token, typed by the operator.** The operator asking the card of
+   themselves is refused, since the operator needs no card: they type the
+   token unseen. The command asks for the value and shows nothing as it is
+   typed or pasted, and the yard's server writes it to
    `~/.yardr/sources/infomaniak-calendar.env`, a file only you can read.
    ```sh
    yardr source key infomaniak-calendar
    # source infomaniak-calendar: INFOMANIAK_CALENDAR_TOKEN is set in ~/.yardr/sources/infomaniak-calendar.env
    ```
-   Or have a crew member ask for it, and answer on its card, in footplate or in
-   `yardr chat` (`ctrl+o`), where the field shows dots. The card names where
-   the token goes, `https://api.infomaniak.com`, and the answer on the bead
-   holds the name given and never the value:
-   ```sh
-   yardr bead ask <bead> "The Infomaniak token for the calendar" --secret infomaniak-calendar --context "In Infomaniak's manager, the token list: a token with the scopes workspace:calendar and user_info."
-   ```
    The yard sends the token to the host it was given for and to no other: a
    copy of the declaration that names another base is refused before anything
    is sent, until the token is given again.
 5. **The grants.** A pack of kind source asks none at import, so what a crew
-   member may call is granted afterwards. `yardr pack show infomaniak-calendar`
-   prints the sets the pack suggests: `read`, the three read calls (`calendars`,
+   member may call is granted afterwards, on the card of step 3 or by hand.
+   `yardr pack show infomaniak-calendar` prints the sets the pack suggests, the
+   three options of the card: `read`, the three read calls (`calendars`,
    `events` and `event`, and any read call the source is later given);
-   `create`, those and `create`; `everything`, those and `edit`. Those sets
-   cannot be granted by name for a pack applied from a directory, so each
-   call is granted by its own, and the operator types them:
+   `create`, those and `create`; `everything`, those and `edit`. A pack applied
+   from a directory takes no preset on the command line (yardr answers "no
+   embedded connector declares it, so no preset names its calls"), so by hand
+   each call is granted by its own name, and the operator types them:
    ```sh
    yardr source grant infomaniak-calendar read --crew yardmaster
    ```
@@ -84,8 +93,10 @@ yard grants: make it for a user whose calendars the yard may touch.
    ```
    `read` covers every read call and no update; `create` and `edit` each change
    something in the calendar and are granted by their names alone. A grantee
-   who comes later gets one card for each grant, which a crew member asks
-   for:
+   who comes later can ask the card of step 3 with `--group reviewers` in place
+   of `--crew yardmaster`, while the checkout stands as step 2 left it: the
+   token that stands is kept with a bare pick. Once it has moved on, one card
+   for the grant:
    ```sh
    yardr bead ask <bead> "Let the reviewers read Infomaniak Calendar" --run "source grant infomaniak-calendar read --group reviewers" --context "The reviewers list and read calendar events to check a bead's work; the card names each call it covers."
    ```

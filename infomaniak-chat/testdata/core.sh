@@ -112,8 +112,9 @@ else
   ok "pack show prints the two presets, read granting read and post granting read and post" $?
 
   # -- SETUP.md says what each token is and where it is made
-  grep -q 'INFOMANIAK_CHAT_TOKEN' SETUP.md && grep -q 'Bot accounts' SETUP.md && grep -q 'application/json' SETUP.md && grep -q 'scope.*kchat\|kchat.*scope' SETUP.md
-  ok "SETUP.md names the variable, the bot accounts, the JSON pin and the manager token's kchat scope" $?
+  grep -q 'INFOMANIAK_CHAT_TOKEN' SETUP.md && grep -q 'Bot accounts' SETUP.md && grep -q 'application/json' SETUP.md && grep -q 'scope.*kchat\|kchat.*scope' SETUP.md \
+    && ! grep -q -e 'embeds no pack' -e 'no setup card' SETUP.md
+  ok "SETUP.md names the variable, the bot accounts, the JSON pin and the manager token's kchat scope, and does not say the card is refused for lack of an embedded pack" $?
 
   # -- the grants SETUP.md teaches, run as written (read out of
   # SETUP.md, not copied here: a copy would pass whatever SETUP

@@ -53,6 +53,9 @@ else
     grep -qF 'https://manager.infomaniak.com/v3/ng/profile/user/token/list' SETUP.md
   ok "SETUP.md names the exact manager path linked by Infomaniak's FAQ" $?
 
+  grep -q -e '--setup infomaniak-calendar' SETUP.md && ! grep -q -e 'embeds no pack' -e 'no setup card' SETUP.md
+  ok "SETUP.md teaches the setup card and does not say it is refused" $?
+
   # -- the grants SETUP.md teaches, run as written. They are read out of
   # SETUP.md and not copied here: a copy would pass whatever SETUP teaches,
   # and --preset is refused for a pack applied from a directory, so SETUP.md

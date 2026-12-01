@@ -16,7 +16,7 @@ Commands below call the pack's directory (the `infomaniak-mail` directory of the
 
 1. **The token.** In the Infomaniak manager, open the API token list, `https://manager.infomaniak.com/v3/ng/accounts/token/list`, the page Infomaniak's mail MCP server names in its README. Make a token with the scope `workspace:mail` and no other. Keep the token where you can paste it in step 3, and nowhere else: not in a file, a command line, a card or a note. The pack's variable for it is `INFOMANIAK_MAIL_TOKEN`.
 
-2. **The pack.** Read what applying it does, then apply it as the operator, in a terminal:
+2. **The pack.** Read what applying it does, then apply it as the operator, in a terminal, from the yardr-packs checkout with nothing uncommitted in it. The setup card of step 3 is refused for a pack applied from a directory with an uncommitted change (a new file counts) or at another commit than the apply was made at, and any commit of the repository moves that, so ask for the card before the checkout moves on:
    ```sh
    yardr pack check <pack dir>
    ```
@@ -25,29 +25,33 @@ Commands below call the pack's directory (the `infomaniak-mail` directory of the
    ```
    The plan says one program, `build-draft`, builds the body of the `draft` call, and the apply card says it is run with the credential in its environment and is free to make requests of its own. Read it first: it is one short Python file, and it makes no request and reads no variable. The source's address is `https://mail.infomaniak.com/api`, and the token goes to no other host.
 
-   **There is no setup card for this pack.** A crew member sets up a pack that yardr embeds with one card (`yardr bead ask <bead> ... --setup <pack>`), and this pack is not embedded: tried in a scratch yard on 10 November 2026, yardr refuses `--setup infomaniak-mail` with "yardr embeds no pack of that name: a pack that is a directory, a URL or an earlier import's record is the operator's to apply in a terminal". So the apply above is the operator's. The token (step 3) and each grant (step 4) can still be asked for on a card by a crew member, one card each.
+3. **The setup card, and the token.** One card carries the token and the grants. A crew member asks, and the operator answers at a terminal with `yardr bead answer <bead> <ask> <n> --secret`, which picks the option `<n>` and reads the token as it is typed, unseen. The card shows the declaration and `build-draft` whole, as the apply does, and has one option per preset, which step 4 lists. It recommends `read`, the first try's:
+   ```sh
+   yardr bead ask <bead> - --setup infomaniak-mail --crew yardmaster --recommend 1 <<'ASK'
+   Q: Set up Infomaniak mail for the yardmaster?
+   C: The yardmaster reads mail to work beads. It writes no draft yet.
+   W: the first try only reads; drafts can follow
+   ASK
+   ```
+   On approval the yard applies the pack, writes the token into the source's env file, `~/.yardr/sources/infomaniak-mail.env`, and grants the preset picked. The answer on the bead holds the name and never the value. The yard tries the token with the source's check call, `mailboxes`, before it stores it: a token Infomaniak refuses stores nothing and leaves the card open (`yardr docs chat`, "Setting up a pack's sources").
 
-3. **The token, in the yard.** `yardr source key` asks for it and shows nothing as you type. The yard's server writes it into the source's env file, `~/.yardr/sources/infomaniak-mail.env`, with mode 0600. The value is never an argument or a command's variable, where every process of your user could read it:
+   The operator asking the card of themselves is refused, since the operator needs no card: they type the token and, in step 4, the grants. `yardr source key` asks for the token and shows nothing as you type. The yard's server writes it into the same file with mode 0600. The value is never an argument or a command's variable, where every process of your user could read it:
    ```sh
    yardr source key infomaniak-mail
    ```
-   A crew member who needs the token asks for it on a secret card, and you answer it at a terminal with `yardr bead answer <bead> <ask> --secret`, which reads the value the same way. The answer on the bead holds the name and never the value:
-   ```sh
-   yardr bead ask <bead> "Give the Infomaniak mail token" --secret infomaniak-mail --context "A token made in the manager with the scope workspace:mail; the pack's SETUP.md, step 1."
-   ```
 
-4. **Who may call what.** A pack of kind source asks no grants at import, so what a crew member may call is granted afterwards. `yardr pack show infomaniak-mail` prints the pack's two suggested presets:
+4. **Who may call what.** A pack of kind source asks no grants at import, so what a crew member may call is granted afterwards, on the card of step 3 or by hand. `yardr pack show infomaniak-mail` prints the pack's two suggested presets, the two options of the card:
    1. `read`: every read call, `mailboxes`, `folders`, `search`, `message` and `drafts`, and any read call the source is later given; it writes nothing.
    2. `drafts`: every read call, and `draft`, which writes drafts the person sends from Infomaniak's webmail.
 
-   A pack applied from a directory takes a preset by the calls it names, as these lines do:
+   A pack applied from a directory takes no preset on the command line (yardr answers "no embedded connector declares it, so no preset names its calls"), so by hand each call is granted by name, and the operator types them:
    ```sh
    yardr source grant infomaniak-mail read --crew yardmaster
    ```
    ```sh
    yardr source grant infomaniak-mail draft --crew yardmaster
    ```
-   `draft` is an update, and no word grants every update, so it is granted by its name, and `read` never covers it. A grantee who comes later gets one card:
+   `draft` is an update, and no word grants every update, so it is granted by its name, and `read` never covers it. A grantee who comes later can ask the card of step 3 with `--group reviewers` in place of `--crew yardmaster`, while the checkout stands as step 2 left it: the token that stands is kept with a bare pick. Once it has moved on, one card for the grant:
    ```sh
    yardr bead ask <bead> "Let the reviewers read Infomaniak mail" --run "source grant infomaniak-mail read --group reviewers" --context "The reviewers read mail to check a bead's threads; the card names each call it covers."
    ```

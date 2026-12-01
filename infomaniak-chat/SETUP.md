@@ -68,16 +68,20 @@ live run to confirm, the outgoing webhook's creation screen first.
    ```sh
    yardr pack apply <pack dir>
    ```
-   **There is no setup card for this pack.** A crew member sets up a
-   pack that yardr embeds with one card (`yardr bead ask <bead> ...
-   --setup <pack>`), and this pack is not embedded: yardr refuses
-   `--setup infomaniak-chat` for a pack applied from a directory, so
-   the apply above is the operator's. The token (step 3), the hook
-   (step 6) and each grant (step 8) can still be asked for on a card
-   by a crew member, one card each. Write the team's address into a
-   copy of the declaration, beside the original so that the programs
-   it names are found, and add the copy. The copy is the operator's;
-   keep it out of any commit, since it names the team:
+   **The setup card is not used for this pack.** yardr takes `--setup
+   infomaniak-chat` for a pack applied from a clean checkout, but the
+   copy below names the team and is not committed, and a card is
+   refused for a directory with an uncommitted file (tried in a
+   scratch yard on 1 December 2026, yardr build `0bf7e9c50b19`). With
+   the copy ignored by git the card is taken, and it would apply the
+   declaration as committed, with the placeholder address, over the
+   team's, and try the token against the placeholder. So the apply
+   above is the operator's. The token (step 3), the hook (step 6) and
+   each grant (step 8) are asked for on a card each by a crew member.
+   Write the team's address into a copy of the declaration, beside the
+   original so that the programs it names are found, and add the copy.
+   The copy is the operator's; keep it out of any commit, since it
+   names the team:
    ```sh
    sed 's|^base: .*|base: https://<team>.kchat.infomaniak.com|' <pack dir>/infomaniak-chat.yaml > <pack dir>/infomaniak-chat.local.yaml
    ```

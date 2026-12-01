@@ -57,8 +57,9 @@ else
   ok "pack show prints the three presets, read granting read, make read with upload and comment, everything those and share" $?
 
   # -- SETUP.md says what the token is and where it is made
-  grep -q 'INFOMANIAK_DRIVE_TOKEN' SETUP.md && grep -q 'scope `drive`' SETUP.md && grep -q 'manager.infomaniak.com/v3/ng/accounts/token/list' SETUP.md
-  ok "SETUP.md names the variable, the scope drive and the manager's token list" $?
+  grep -q 'INFOMANIAK_DRIVE_TOKEN' SETUP.md && grep -q 'scope `drive`' SETUP.md && grep -q 'manager.infomaniak.com/v3/ng/accounts/token/list' SETUP.md \
+    && grep -q -e '--setup infomaniak-drive' SETUP.md && ! grep -q -e 'embeds no pack' -e 'no setup card' SETUP.md
+  ok "SETUP.md names the variable, the scope drive and the manager's token list, teaches the setup card, and does not say it is refused" $?
 
   # -- the grants SETUP.md teaches, run as written. They are read out of
   # SETUP.md and not copied here: a copy would pass whatever SETUP teaches.

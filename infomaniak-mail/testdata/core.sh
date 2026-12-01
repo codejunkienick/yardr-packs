@@ -51,8 +51,9 @@ else
   ok "pack show prints the two presets, read granting read and drafts granting read and draft" $?
 
   # -- SETUP.md says what the token is and where it is made
-  grep -q 'INFOMANIAK_MAIL_TOKEN' SETUP.md && grep -q 'workspace:mail' SETUP.md && grep -q 'manager.infomaniak.com/v3/ng/accounts/token/list' SETUP.md
-  ok "SETUP.md names the variable, the scope workspace:mail and the manager's token list" $?
+  grep -q 'INFOMANIAK_MAIL_TOKEN' SETUP.md && grep -q 'workspace:mail' SETUP.md && grep -q 'manager.infomaniak.com/v3/ng/accounts/token/list' SETUP.md \
+    && grep -q -e '--setup infomaniak-mail' SETUP.md && ! grep -q -e 'embeds no pack' -e 'no setup card' SETUP.md
+  ok "SETUP.md names the variable, the scope workspace:mail and the manager's token list, teaches the setup card, and does not say it is refused" $?
 
   # -- the grants SETUP.md teaches, run as written. They are read out of
   # SETUP.md and not copied here: a copy would pass whatever SETUP teaches,
