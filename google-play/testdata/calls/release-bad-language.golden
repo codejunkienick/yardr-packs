@@ -1,0 +1,8 @@
+--- requests
+--- status
+1
+--- stdout
+{
+  "error": "source google-play, call release: parameter language does not match its pattern ^[a-z]{2,3}(-[A-Z]{2})?$"
+}
+--- stderr

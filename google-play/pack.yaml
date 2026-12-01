@@ -1,0 +1,46 @@
+# Google Play as a pack of kind source: the integration, imported into the yard
+# and into no depot. What Google Play is here: the declared source google-play,
+# which opens an edit of an app, reads its tracks, uploads a bundle from a file,
+# puts it on a track as a draft release with notes, and saves the edit into the
+# Play Console, where a person rolls it out. It rolls nothing out, and it cannot
+# hold a commit's changes back from Google's review (README.md says why). Its
+# credential mints from a gws login on this machine, by google-mint, the mint
+# command the pack brings beside its declaration, as the four google packs of
+# yardr do: applying the pack sets it, with no command typed, and a mint_command
+# the operator sets on the source wins over it.
+#
+#   yardr pack apply <pack dir>
+#
+# The source is named google-play: a pack is named after the service it talks to.
+# The pack is written for pack API 10, because upload sends the bundle as the
+# whole body of the call and API 10 added that; a yardr that reads less is told
+# to upgrade. A pack of kind source asks no grants at import, so what a crew
+# member may call is granted afterwards, by the setup notes. Every agent granted
+# a call acts as the one Google account the yard mints for: it reaches every app
+# that account has rights on in the Play Console, whatever it asks for.
+name: google-play
+api: 10
+kind: source
+setup: SETUP.md
+
+sources:
+  google-play:
+    declaration: google-play.yaml
+
+# Suggested grants: named sets of the source's calls, printed numbered by pack
+# show. Suggesting grants nothing: the operator grants them, and a terminal pack
+# apply ignores them. A preset names read, every read call, or a call by its name:
+# no word stands for every update, so each update is named. open and abandon are
+# updates that change nothing anyone sees: an edit is a copy that expires by
+# itself. stage is the one that writes anything, and what it writes waits in the
+# Play Console for a person to roll out. Its commit is granted after the first
+# commit has been made by hand and looked at (SETUP.md, step 7).
+presets:
+  read:
+    about: List tracks and what stands on each, and open and abandon an edit; nothing anyone sees changes
+    grants:
+      google-play: [tracks, track, open, abandon]
+  stage:
+    about: Read, then upload a bundle, put it on a track as a draft release and save the edit into the Play Console; nothing is rolled out, and Google decides whether the commit starts a review
+    grants:
+      google-play: [tracks, track, open, abandon, upload, release, commit]

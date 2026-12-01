@@ -1,0 +1,28 @@
+{
+  "kind": "androidpublisher#tracksListResponse",
+  "tracks": [
+    {
+      "track": "production",
+      "releases": [
+        {
+          "name": "41 (1.4.0)",
+          "versionCodes": ["41"],
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "track": "beta"
+    },
+    {
+      "track": "qa",
+      "releases": [
+        {
+          "name": "42 (1.5.0-rc1)",
+          "versionCodes": ["42"],
+          "status": "draft"
+        }
+      ]
+    }
+  ]
+}

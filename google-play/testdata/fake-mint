@@ -1,0 +1,12 @@
+#!/bin/sh
+# The mint the test sets on the scratch yard's source in place of the pack's
+# google-mint (the operator's own mint_command wins, as SETUP.md says): the yard
+# hands a mint nothing but PATH, HOME, USER and LOGNAME, so the real one, which
+# trades a refresh token for an access token at Google, cannot be pointed at a
+# stand-in from here. It prints a made-up token, read from the file the test left
+# in HOME, and keeps what the yard handed it on stdin, so that the test can say
+# what a call gives its mint. No real login, token or network is used.
+set -eu
+input=$(cat)
+printf '%s\n' "$input" >>"$HOME/mint.in"
+printf '{"token":"%s","expires_at":"2099-01-01T00:00:00Z"}' "$(cat "$HOME/token")"

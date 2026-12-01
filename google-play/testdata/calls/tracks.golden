@@ -1,0 +1,40 @@
+--- requests
+GET /androidpublisher/v3/applications/com.example.app/edits/05360263870413764234/tracks
+  auth: ok
+  accept: application/json
+  user-agent: yardr
+--- status
+0
+--- stdout
+{
+  "tracks": [
+    {
+      "releases": [
+        {
+          "name": "41 (1.4.0)",
+          "status": "completed",
+          "versionCodes": [
+            "41"
+          ]
+        }
+      ],
+      "track": "production"
+    },
+    {
+      "track": "beta"
+    },
+    {
+      "releases": [
+        {
+          "name": "42 (1.5.0-rc1)",
+          "status": "draft",
+          "versionCodes": [
+            "42"
+          ]
+        }
+      ],
+      "track": "qa"
+    }
+  ]
+}
+--- stderr

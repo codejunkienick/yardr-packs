@@ -1,0 +1,10 @@
+--- requests
+DELETE /androidpublisher/v3/applications/com.example.app/edits/05360263870413764234
+  auth: ok
+  accept: application/json
+  user-agent: yardr
+--- status
+0
+--- stdout
+{}
+--- stderr

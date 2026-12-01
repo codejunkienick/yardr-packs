@@ -1,0 +1,15 @@
+--- requests
+POST /upload/androidpublisher/v3/applications/com.example.app/edits/05360263870413764234/bundles?uploadType=media
+  auth: ok
+  accept: application/json
+  content-type: application/octet-stream
+  user-agent: yardr
+  body: raw size=1028 sha256=55cf14b0da2830b4a0c792188f89ecb6d7331b8260a9af1b6fc5a65abf78adcc
+--- status
+0
+--- stdout
+{
+  "sha256": "55cf14b0da2830b4a0c792188f89ecb6d7331b8260a9af1b6fc5a65abf78adcc",
+  "versionCode": 43
+}
+--- stderr

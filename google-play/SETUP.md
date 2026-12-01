@@ -1,0 +1,143 @@
+# Setting up Google Play
+
+The pack adds Google Play to the yard as the declared source `google-play`. An agent can open an edit of an app, read its tracks, upload a bundle from a file, put it on a track as a draft release with release notes, and commit the edit. The commit saves the draft into the Play Console, where it waits until a person rolls it out. No call of this source rolls anything out. None can hold a commit's changes back from Google's review either, and README.md, "What a commit does about review", says why.
+
+**The pack was built from Google's pages, never against a live Play Console.** README.md says what was read and what was not run. Step 7 is the first real try.
+
+**The yard acts as one Google account.** Every agent granted a call of this source reaches every app that account has rights on, whatever it asks for. Nobody is asked before a call is made, so the grant is the permission. The `stage` preset lets an agent put a draft on any track of those apps, production included, and commit it. Google says that with nothing in review the commit "will continue and send the new changes for publishing". No page of Google's says what that means for a draft, or whether it sends along what the Publishing overview holds under "Changes not yet sent for review". So grant `commit` only after the first commit has been made by hand and looked at (step 7).
+
+You need:
+
+- an app that already has a release in the Play Console. Google's API changes an existing app only, so the first upload is made in the Console;
+- gws and curl on the yard's machine, because the mint runs them, and the gws setup of `yardr docs google` (step 1);
+- a yardr that reads pack API 10 or later, which is what lets a call send a bundle as its raw body.
+
+Commands below call the pack's directory (the `google-play` directory of the yardr-packs checkout) `<pack dir>`.
+
+1. **The API, in Google Cloud.** Only Google's console can do this one. In the Google Cloud project of the gws OAuth client (the one `gws auth setup` used), enable "Google Play Android Developer API". Open https://console.cloud.google.com/apis/library/androidpublisher.googleapis.com in that project and press Enable. With gcloud, `gcloud services enable androidpublisher.googleapis.com --project <project id>` does the same. Until it is on, Google refuses every call.
+
+2. **The account's rights, in the Play Console.** Only the Console can do this one too. The Google account the yard mints for needs release rights on the app, unless it is the developer account's owner, which has every right. Open https://play.google.com/console, go to Users and permissions, and invite the account's address. Under App permissions pick the app and tick "Release to production, exclude devices, and use Play App Signing" for the production track, or "Release apps to testing tracks" for testing tracks. Google's help page for this is https://support.google.com/googleplay/android-developer/answer/9844686. The account signs in to the Console with the exact address you invited and accepts. Make an account for the yard and invite it for this app alone, rather than lending the yard the owner's.
+
+3. **The login with the Play scope.** The login is the yard's whole Google access, and a new login replaces the last, as `yardr docs google` says for services. So log in with the Play scope and the scopes of every other google pack the yard uses. On the machine that signs in, a yard with no other google pack:
+   ```sh
+   gws auth login --scopes https://www.googleapis.com/auth/androidpublisher
+   ```
+   Add each pack's scopes to the same comma-separated `--scopes` value: `https://www.googleapis.com/auth/gmail.modify` for google-mail, `https://www.googleapis.com/auth/drive` for google-drive, `https://www.googleapis.com/auth/documents` and `https://www.googleapis.com/auth/presentations` for google-docs, `https://www.googleapis.com/auth/calendar` for google-calendar. A yard with all four and Play:
+   ```sh
+   gws auth login --scopes https://www.googleapis.com/auth/androidpublisher,https://www.googleapis.com/auth/gmail.modify,https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/documents,https://www.googleapis.com/auth/presentations,https://www.googleapis.com/auth/calendar
+   ```
+   Then look at what it holds:
+   ```sh
+   gws auth status
+   ```
+   `user` is the account's address, which step 2 invited and step 5 gives the yard. `scopes` must hold `https://www.googleapis.com/auth/androidpublisher`, else every call comes back 403. Export the login:
+   ```sh
+   gws auth export --unmasked
+   ```
+   The export holds a refresh token, so it goes to the yard by card, answered where the field shows dots. `yardr docs google` (step 1) says which door gives which. A crew member asks:
+   ```sh
+   yardr bead ask <bead> - --secret-google <the account gws auth status showed> <<'ASK'
+   The yard's Google sign-in
+   Sign in with gws auth login on your machine, then paste gws auth export --unmasked.
+   ASK
+   ```
+   On a yard that runs on the machine that signs in, no card is needed: the login is read where it stands.
+
+4. **The pack.** As the operator, in a terminal, from the yardr-packs checkout with nothing uncommitted in it. The setup card of step 5 is refused for a pack applied from a directory that has changed since. Read the plan first. It names one program, `google-mint`, with its sha256: a copy of the mint the four google packs of yardr bring, which the apply copies into the yard and does not run.
+   ```sh
+   yardr pack check <pack dir>
+   ```
+   ```sh
+   yardr pack apply <pack dir>
+   ```
+
+5. **The setup card.** One card carries the account and the grants. A crew member asks, and the operator answers in footplate or in `yardr chat` (`ctrl+o`). The operator asking it of themselves is refused, since the operator needs no card: step 6 has the typed commands. The account is typed once and then picked: where another google pack has it, the card lists that pack's file to take with `--account` (`yardr docs google`, step 3). The card has one option per preset, which step 6 lists. It shows the pack's login line, and that line lists the Play scope alone, so the card says to add the other scopes. It recommends `read`, the first try's:
+   ```sh
+   yardr bead ask <bead> - --setup google-play --crew yardmaster --recommend 1 <<'ASK'
+   Q: Set up Google Play for the yardmaster?
+   C: The yardmaster reads an app's tracks and opens and drops edits. It stages no release yet.
+   C: The login line below lists the Play scope alone. Log in with the scopes of every other google pack the yard uses as well, or they are lost (SETUP.md, step 3).
+   W: the first try only reads; staging a release can follow
+   ASK
+   ```
+
+6. **Who may call what.** A pack of kind source asks no grants at import. `yardr pack show google-play` prints two suggested presets:
+   1. `read`: `tracks`, `track`, `open` and `abandon`. An edit is a copy of the live app that expires by itself, so opening and dropping one changes nothing anyone sees.
+   2. `stage`: those, and `upload`, `release` and `commit`. These put a bundle in the edit, a draft release on a track, and save the edit into the Play Console. A person rolls the draft out there.
+
+   A pack applied from a directory takes no preset on the command line, so by hand each call is granted by name, and `read` covers every read call. The operator types them:
+   ```sh
+   yardr source grant google-play read --crew yardmaster
+   ```
+   ```sh
+   yardr source grant google-play open --crew yardmaster
+   ```
+   ```sh
+   yardr source grant google-play abandon --crew yardmaster
+   ```
+   Grant the three that stage a release after step 7's first try has worked, and `commit` last, after its first commit by hand has been looked at. Or pick `stage` on the card of step 5 asked again then:
+   ```sh
+   yardr source grant google-play upload --crew yardmaster
+   ```
+   ```sh
+   yardr source grant google-play release --crew yardmaster
+   ```
+   ```sh
+   yardr source grant google-play commit --crew yardmaster
+   ```
+   A grantee who comes later gets one card:
+   ```sh
+   yardr bead ask <bead> "Let the reviewers read Google Play" --run "source grant google-play read --group reviewers" --context "The reviewers read an app's tracks to check a release; the card names each call it covers."
+   ```
+   One caller may make 60 calls of a source in an hour, 10 of them updates. A release takes four updates (`open`, `upload`, `release`, `commit`). `yardr source set google-play updates_per_hour=<n>` raises the limit. To take a grant back, run `yardr source revoke google-play read --crew yardmaster`.
+
+7. **Try it.** As the operator, who may make any call, or in a session granted the calls. The package name is the one the Play Console shows for the app. Open an edit, read the tracks in it, and drop it:
+   ```sh
+   yardr call google-play open app=<package>
+   ```
+   ```sh
+   yardr call google-play tracks app=<package> edit=<edit>
+   ```
+   ```sh
+   yardr call google-play abandon app=<package> edit=<edit>
+   ```
+   `open` answers the `id` that every other call takes as `edit`, and `expiryTimeSeconds`, when Google drops it by itself. `tracks` lists every track, those with no release too, each with its releases. If those three work, the account, the API and the login are right, and nothing was changed. They stand where a check call would. The source has none, because a check is a read call with no parameter and every call of Play needs an app and an edit. `yardr source check google-play` looks at the credential and sends nothing.
+
+   Then a whole release. Make the first one by hand, as the operator, on the internal testing track. Google's help says updates there "are not subject to reviews", with two exceptions: an app's first release, and the next submission after a rejection. If either is true of the app, a review may start whatever the track.
+
+   Before it, open the app's Publishing overview in the Play Console and write down what stands under "Changes in review" and under "Changes not yet sent for review" (store listing updates, country targeting, app content and store settings wait there). A commit is refused while changes are in review. With none in review, Google says it "will continue and send the new changes for publishing". Whether it sends along what waits unsent, no page says. Send it or take it back in the Console first, so that nothing half done is left when the commit goes.
+
+   The bundle is a path on the yard server's machine, at most 200 MiB. The upload can take a minute or two, and a call that sends a file has five minutes:
+   ```sh
+   yardr call google-play open app=<package>
+   ```
+   ```sh
+   yardr call google-play upload app=<package> edit=<edit> bundle=/path/to/app-release.aab
+   ```
+   `upload` answers the bundle's `versionCode` and `sha256`. Check the sha256 against the file's own, with `shasum -a 256 /path/to/app-release.aab` or `sha256sum`. Put the version code on the internal testing track as a draft, with its notes:
+   ```sh
+   yardr call google-play release app=<package> edit=<edit> track=qa version=<versionCode> notes="What is new."
+   ```
+   The other tracks are `production`, `beta` for open testing, and the name of a closed testing track. The notes are in `en-US` unless `language` says another, and at most 500 characters. Last, save the edit into the Play Console:
+   ```sh
+   yardr call google-play commit app=<package> edit=<edit>
+   ```
+   Then look. Open the Publishing overview again, and the internal testing track. Google's Tracks page says a draft committed this way "can now be inspected and rolled out via the Google Play Console". Write down where the draft landed, whether anything now stands under "Changes in review", and whether anything that waited unsent has gone. That answers what README.md lists as open, and it is why `commit` is granted only now. If a review did start, move the changes back in the Publishing overview. Then you know what a commit does, and you grant `commit` knowing it. A person rolls the draft out in the Console.
+
+8. **When it does not work.** yardr prints the status Google answered and not Google's message.
+   - *a 403 on every call*: the API is off in the project (step 1), the account has no rights on the app (step 2), or the login lacks the Play scope (step 3, `gws auth status`). If `release` on `production` alone is refused, the account most likely has the testing-tracks right and not the production one.
+   - *`open` is refused for one package name and not another*: the name is mistyped, or the account has no rights on that app. Check both in the Console.
+   - *a call on an edit is refused after it worked*: Google drops an edit when it expires, when this account opens another for the app, when anyone commits an edit of the app, and when anyone changes the app in the Play Console. Open a new one and repeat the steps.
+   - *a 400 on `commit`*: there are two likely causes, and the Publishing overview tells them apart, since yardr prints the status and not Google's message. Either changes are already in review. The pack asks Google to refuse then, and not to cancel that review (README.md, "What a commit does about review"). The edit stays valid. Wait for the review or take the changes out of it in the Console, then commit again. Or the app's last update was rejected. Vendors report that Google then refuses a commit that does not set `changesNotSentForReview`, and the pack has no call that sets it. Clear the rejection in the Console (send the fix for review there), then commit again.
+   - *a 400 on `upload`*: Google refused the bundle. Most likely it holds a version code the app already has, or it is no bundle Google can read. Build it again with a higher version code.
+   - *an argument is refused with its pattern*: the call was not sent. `yardr source show google-play` lists each call's arguments and their patterns. A track named with its form factor, such as `wear:production`, is allowed.
+   - *the mint fails*: `google-mint` says in one line what it lacks: gws or curl on the PATH, or a gws login for the account. `yardr docs google` (step 4) has it.
+   - *a call that worked stops working, or answers in another shape*: Google changed its API. README.md names what the pack was read against.
+
+9. **Ending.** Take the grants back, then remove the source and its program. Remove the account's rights in the Play Console (Users and permissions) and, if nothing else uses it, turn the API off in the Google Cloud project. The gws login stays where gws keeps it.
+   ```sh
+   yardr source revoke google-play read --crew yardmaster
+   ```
+   ```sh
+   yardr source rm google-play
+   ```

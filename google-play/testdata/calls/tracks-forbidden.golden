@@ -1,0 +1,12 @@
+--- requests
+GET /androidpublisher/v3/applications/com.example.app/edits/05360263870413764234/tracks
+  auth: ok
+  accept: application/json
+  user-agent: yardr
+--- status
+1
+--- stdout
+{
+  "error": "source google-play, call tracks: the service answered 403"
+}
+--- stderr

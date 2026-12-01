@@ -1,0 +1,95 @@
+#!/bin/sh
+# The google-play pack's tests: what the gate runs beside yardr pack check.
+# Needs no network and no secret, done in seconds. Needs jq, python3 and yardr,
+# and fails without any of them: a part that was skipped would leave the pack
+# unpinned.
+#
+#   mint   google-mint, the file the pack carries beside its declaration, is
+#          held to the sha256 pinned in testdata/google-mint.sha256: a copy
+#          of yardr's own, which yardr's four-copy test does not see.
+#   core   testdata/core.sh: the real yardr in a scratch yard. The declaration
+#          as the yard reads it, the mint the apply copies, the presets and the
+#          grants SETUP.md teaches, and each testdata/calls/*.case, one `yardr
+#          call` against a stand-in for Google's Play Developer API on a
+#          loopback port (testdata/standin.py) that answers the fixtures of
+#          testdata/answers/, which follow Google's pages. A case's golden holds
+#          the request the stand-in saw (method, path and query as they arrived,
+#          headers, a JSON body or a raw body's size and sha256), the exit
+#          status, what the call kept of the answer and what it said on stderr;
+#          a call the declaration should turn away shows as no request at all.
+#          All the requests together are held to Google's documented addresses,
+#          to draft releases only, to a commit that always asks to be refused
+#          when changes are in review, and to none that carries
+#          changesNotSentForReview. The upload is the bundle's own bytes as
+#          application/octet-stream, and the sha256 the stand-in answers is the
+#          file's. No real login, token or network is used: the token is made up
+#          for each run and printed by testdata/fake-mint, the test's own mint.
+#
+# UPDATE_GOLDEN=1 ./test writes the goldens again from what the programs
+# print; read the diff before keeping it.
+set -u
+cd "$(dirname "$0")" || exit 1
+here=$(pwd)
+fail=0
+
+for tool in jq python3; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "test: $tool is not on PATH: the pack needs it"; exit 1; }
+done
+YARDR=${YARDR:-$(command -v yardr || echo yardr)}
+[ -x "$YARDR" ] || { echo "test: no yardr ($YARDR): the declaration and the calls are read through it"; exit 1; }
+
+tmp=$(mktemp -d)
+# The core part's scratch yard and stand-in are made when its turn comes,
+# and the yard's server, which its first command starts, would outlive the
+# directory it owns: stop it first. core is empty until then.
+core=
+standin_pid=
+cleanup() {
+  [ -z "${standin_pid:-}" ] || kill "$standin_pid" 2>/dev/null
+  if [ -n "${core:-}" ]; then
+    env -i HOME="$core/h" PATH="$PATH" "$YARDR" --home "$core/y" --actor tester server stop >/dev/null 2>&1
+    rm -rf "${core:?}"
+  fi
+  rm -rf "${tmp:?}"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+# check <name> <actual file> <golden file>: ok when they are the same.
+check() {
+  if [ "${UPDATE_GOLDEN:-}" = 1 ]; then
+    if ! cmp -s "$2" "$3"; then cp "$2" "$3"; echo "test: $1 golden written"; fi
+    return
+  fi
+  if [ ! -e "$3" ]; then
+    echo "test: $1 has no golden $3 (UPDATE_GOLDEN=1 ./test writes it)"
+    fail=1
+  elif cmp -s "$2" "$3"; then
+    echo "test: $1 ok"
+  else
+    echo "test: $1 differs from $3:"
+    diff "$3" "$2" | sed 's/^/    /' | head -30
+    fail=1
+  fi
+}
+# ok <name> <condition's exit status> [detail]
+ok() {
+  if [ "$2" = 0 ]; then echo "test: $1 ok"; else echo "test: $1 FAILED${3:+: $3}"; fail=1; fi
+}
+# sha256 <file> and mode <file> are python's, which this test needs already:
+# the programs of a Mac and of Linux name them differently.
+sha256() { python3 -I -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$1"; }
+mode() { python3 -I -c 'import os, sys; print("%o" % (os.stat(sys.argv[1]).st_mode & 0o777))' "$1"; }
+
+# ---- mint ----------------------------------------------------------------------
+pinned=$(grep -v '^[[:space:]]*#' testdata/google-mint.sha256 | tr -d '[:space:]')
+[ -n "$pinned" ] && [ "$(sha256 google-mint)" = "$pinned" ]
+ok "google-mint is the one pinned in testdata/google-mint.sha256 (yardr's packs/google-drive/google-mint)" $? "its sha256 is $(sha256 google-mint) and the pin is '$pinned': read testdata/google-mint.sha256 for what to do"
+[ -x google-mint ]
+ok "google-mint is executable" $?
+
+# ---- core ----------------------------------------------------------------------
+. ./testdata/core.sh
+
+if [ "$fail" = 0 ]; then echo "test: google-play: all ok"; else echo "test: google-play: FAILED"; fi
+exit $fail

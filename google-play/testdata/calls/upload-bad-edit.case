@@ -1,0 +1,5 @@
+=== args
+upload
+app=com.example.app
+edit=a/b
+bundle=@testfile:app.aab

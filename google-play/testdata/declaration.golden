@@ -1,0 +1,314 @@
+{
+  "about": "Google Play tracks read, and a bundle uploaded, put on a track as a draft release and saved into the Play Console, where a person rolls it out.",
+  "base": "https://androidpublisher.googleapis.com",
+  "calls": [
+    {
+      "about": "Open an edit of the app, a copy of what is live that nobody sees until it is committed. It expires by itself, and it drops any edit this account already has open for the app.",
+      "answer": {
+        "max": 65536,
+        "select": [
+          "id",
+          "expiryTimeSeconds"
+        ]
+      },
+      "kind": "update",
+      "name": "open",
+      "params": [
+        {
+          "log": true,
+          "max": 255,
+          "name": "app",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$",
+          "type": "string"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/androidpublisher/v3/applications/{app}/edits"
+      }
+    },
+    {
+      "about": "List the app's tracks and the releases on each, as the edit sees them",
+      "answer": {
+        "max": 65536,
+        "select": [
+          "tracks"
+        ]
+      },
+      "kind": "read",
+      "name": "tracks",
+      "params": [
+        {
+          "log": true,
+          "max": 255,
+          "name": "app",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$",
+          "type": "string"
+        },
+        {
+          "log": true,
+          "max": 64,
+          "name": "edit",
+          "pattern": "^[0-9A-Za-z_-]{1,64}$",
+          "type": "string"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/androidpublisher/v3/applications/{app}/edits/{edit}/tracks"
+      }
+    },
+    {
+      "about": "Read one track and the releases on it, as the edit sees them",
+      "answer": {
+        "max": 65536,
+        "select": [
+          "track",
+          "releases"
+        ]
+      },
+      "kind": "read",
+      "name": "track",
+      "params": [
+        {
+          "log": true,
+          "max": 255,
+          "name": "app",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$",
+          "type": "string"
+        },
+        {
+          "log": true,
+          "max": 64,
+          "name": "edit",
+          "pattern": "^[0-9A-Za-z_-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "log": true,
+          "max": 64,
+          "name": "track",
+          "pattern": "^[A-Za-z0-9_:-]{1,64}$",
+          "type": "string"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/androidpublisher/v3/applications/{app}/edits/{edit}/tracks/{track}"
+      }
+    },
+    {
+      "about": "Upload a bundle from a file into the edit. It is on no track until release puts it on one, and its version code is what release takes.",
+      "answer": {
+        "max": 65536,
+        "select": [
+          "versionCode",
+          "sha256"
+        ]
+      },
+      "kind": "update",
+      "name": "upload",
+      "params": [
+        {
+          "log": true,
+          "max": 255,
+          "name": "app",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$",
+          "type": "string"
+        },
+        {
+          "log": true,
+          "max": 64,
+          "name": "edit",
+          "pattern": "^[0-9A-Za-z_-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "max": 209715200,
+          "name": "bundle",
+          "type": "file"
+        }
+      ],
+      "request": {
+        "body": "{bundle}",
+        "method": "POST",
+        "path": "/upload/androidpublisher/v3/applications/{app}/edits/{edit}/bundles",
+        "query": [
+          {
+            "key": "uploadType",
+            "value": "media"
+          }
+        ]
+      }
+    },
+    {
+      "about": "Put an uploaded bundle on a track as a draft release with its notes, in the edit. A draft goes nowhere until a person rolls it out in the Play Console.",
+      "answer": {
+        "max": 65536,
+        "select": [
+          "track",
+          "releases"
+        ]
+      },
+      "kind": "update",
+      "name": "release",
+      "params": [
+        {
+          "log": true,
+          "max": 255,
+          "name": "app",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$",
+          "type": "string"
+        },
+        {
+          "log": true,
+          "max": 64,
+          "name": "edit",
+          "pattern": "^[0-9A-Za-z_-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "log": true,
+          "max": 64,
+          "name": "track",
+          "pattern": "^[A-Za-z0-9_:-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "log": true,
+          "max": 10,
+          "name": "version",
+          "pattern": "^[0-9]{1,10}$",
+          "type": "string"
+        },
+        {
+          "default": "en-US",
+          "log": true,
+          "max": 6,
+          "name": "language",
+          "optional": true,
+          "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+          "type": "string"
+        },
+        {
+          "max": 500,
+          "name": "notes",
+          "type": "string"
+        }
+      ],
+      "request": {
+        "body": {
+          "releases": [
+            {
+              "releaseNotes": [
+                {
+                  "language": "{language}",
+                  "text": "{notes}"
+                }
+              ],
+              "status": "draft",
+              "versionCodes": [
+                "{version}"
+              ]
+            }
+          ],
+          "track": "{track}"
+        },
+        "method": "PUT",
+        "path": "/androidpublisher/v3/applications/{app}/edits/{edit}/tracks/{track}"
+      }
+    },
+    {
+      "about": "Save the edit into the Play Console, where a person rolls the draft out. This pack cannot hold the commit's changes back from Google's review, so look at the Publishing overview first. It is refused when changes are already in review, and it cancels no review.",
+      "answer": {
+        "max": 65536,
+        "select": [
+          "id"
+        ]
+      },
+      "kind": "update",
+      "name": "commit",
+      "params": [
+        {
+          "log": true,
+          "max": 255,
+          "name": "app",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$",
+          "type": "string"
+        },
+        {
+          "log": true,
+          "max": 64,
+          "name": "edit",
+          "pattern": "^[0-9A-Za-z_-]{1,64}$",
+          "type": "string"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/androidpublisher/v3/applications/{app}/edits/{edit}:commit",
+        "query": [
+          {
+            "key": "changesInReviewBehavior",
+            "value": "ERROR_IF_IN_REVIEW"
+          }
+        ]
+      }
+    },
+    {
+      "about": "Drop an edit and everything put in it, leaving the app as it was",
+      "answer": {
+        "max": 65536
+      },
+      "kind": "update",
+      "name": "abandon",
+      "params": [
+        {
+          "log": true,
+          "max": 255,
+          "name": "app",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$",
+          "type": "string"
+        },
+        {
+          "log": true,
+          "max": 64,
+          "name": "edit",
+          "pattern": "^[0-9A-Za-z_-]{1,64}$",
+          "type": "string"
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "path": "/androidpublisher/v3/applications/{app}/edits/{edit}"
+      }
+    }
+  ],
+  "credential": {
+    "bound": [
+      "GOOGLE_ACCOUNT"
+    ],
+    "env": "GOOGLE_TOKEN",
+    "header": "Authorization: Bearer {credential}",
+    "login": {
+      "paste": "paste the whole output of gws auth export --unmasked into the Google sign-in card for this account, and give no other card the export",
+      "run": [
+        "gws auth login --scopes https://www.googleapis.com/auth/androidpublisher",
+        "gws auth export --unmasked"
+      ]
+    },
+    "mint": [
+      "GOOGLE_ACCOUNT"
+    ],
+    "mint_command": [
+      "google-mint"
+    ],
+    "mint_scopes": [
+      "https://www.googleapis.com/auth/androidpublisher"
+    ],
+    "not_secret": [
+      "GOOGLE_ACCOUNT"
+    ]
+  },
+  "name": "google-play"
+}

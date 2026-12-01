@@ -1,0 +1,13 @@
+--- requests
+POST /androidpublisher/v3/applications/com.example.app/edits
+  auth: ok
+  accept: application/json
+  user-agent: yardr
+--- status
+0
+--- stdout
+{
+  "expiryTimeSeconds": "1796140800",
+  "id": "05360263870413764234"
+}
+--- stderr
