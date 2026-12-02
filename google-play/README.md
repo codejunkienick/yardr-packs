@@ -2,15 +2,16 @@
 
 Google Play as a source. A yard can open an edit of an app, read its tracks, upload a bundle from a file, put it on a track as a draft release with release notes, and commit the edit, as `yardr call google-play ...`. The commit saves the draft into the Play Console, where a person rolls it out. The pack has no call that rolls a release out or changes a store listing. It cannot hold a commit's changes back from Google's review, and "What a commit does about review" below says what is known of that.
 
-**Not tried against Google Play.** The pack was built from Google's API pages and run against a stand-in. No request has been made to Google, because no Play Console is wired to the yard yet. "What was checked" lists what that leaves open, and the first real release is the real check.
+**Not tried end to end against Google Play.** The pack was built from Google's API pages and run against a stand-in. One read-only `tracks` request was made for one app on 1 December 2026; no write has been made. "What was checked" lists what remains open, and the first real release is the real check.
 
-The credential is a token minted for each call from a gws login, as the four google packs of yardr do it. No service-account key is stored anywhere. The pack carries one program, `google-mint`, which needs `gws` and `curl` on the `PATH` of the yard's server. [SETUP.md](SETUP.md) lists what the operator sets up. `.yardr/test` runs `yardr pack check` and this pack's `test`.
+The credential is a token minted for each call from a gws login, as the four google packs of yardr do it. No service-account key is stored anywhere. The pack carries two programs: `google-mint`, which needs `gws` and `curl` on the `PATH` of the yard's server, and `install-gws`, which the declaration's `needs` names so that a yard without gws is told and can install it. [SETUP.md](SETUP.md) lists what the operator sets up. `.yardr/test` runs `yardr pack check` and this pack's `test`.
 
 | file | what it is |
 | --- | --- |
 | `pack.yaml` | the pack: kind `source`, the source it declares, two suggested presets (`read`, `stage`) |
 | `google-play.yaml` | the source: Google's Play Developer API v3, one Bearer token, seven calls |
 | `google-mint` | the program: a byte-for-byte copy of the mint the google packs of yardr bring (below) |
+| `install-gws` | the program the declaration's `needs` names to install gws: a byte-for-byte copy of the install the google packs of yardr bring (below) |
 | `SETUP.md` | what the operator does: the API, the Play Console rights, the login, the pack, the card, the grants, a first try |
 | `test`, `testdata/` | the pack's tests, a stand-in for Google, its fixtures and the goldens |
 
@@ -28,7 +29,7 @@ Every call takes `app`, the package name. Every call but `open` takes `edit`, th
 | `commit` | update | `app`, `edit` | the edit's `id`. |
 | `abandon` | update | `app`, `edit` | an empty object. |
 
-A call's answer is kept as Google gives it, within yardr's bound of 64 KB. `release` puts one draft release on the track: the `version` code `upload` answered, and `notes` in `language` (`en-US` unless given), at most 500 characters. That bound is the pack's: the pages read do not state Google's own. `track` is `production`, `beta` for open testing, `qa` for internal testing, a closed testing track's own name, or a form factor's `prefix:name` such as `wear:production`.
+A call's answer is kept as Google gives it, within yardr's bound of 64 KB. `release` puts one draft release on the track: the `version` code `upload` answered, and `notes` in `language` (`en-US` unless given), at most 500 characters. That bound is the pack's: the pages read do not state Google's own. `track` is `production`, `beta` for open testing, `internal` for internal testing, `alpha` for the closed testing track of a new app, another closed testing track's own name, or a form factor's `prefix:name` such as `wear:production`. `tracks` lists the names an app has, so read them there rather than guess.
 
 ## What a commit does about review
 
@@ -64,6 +65,8 @@ The cost is a manual step. When the mint changes in yardr, copy the new file ove
 
 The mint is the operator's to replace: a `mint_command` set on the source wins over the pack's. The test does that, with `testdata/fake-mint`, because the yard hands a mint nothing of its environment but `PATH`, `HOME`, `USER` and `LOGNAME`. The real mint trades a refresh token for an access token at Google and cannot be pointed at a stand-in from there. So the tests never run it. What they hold is its bytes, and that the apply copies those bytes under the yard, mode 0700, with the sha256 the card shows.
 
+`install-gws` is the install the declaration's `needs` names for gws (`GWS_BIN` may name another copy), so a yard without gws is told by `yardr doctor` and the setup card, and `yardr pack install google-play` installs it. It is a byte-for-byte copy of `packs/google-mail/install-gws` in the yardr repository at commit `0a7ea031c`, and the four google packs there carry the same bytes. `./test` holds it to the sha256 in `testdata/install-gws.sha256` as it holds the mint, at the same manual cost when yardr's changes. `curl`, which the mint needs too, is not a need of the declaration: a need carries an install, and `google-mint` already fails in one line without `curl`.
+
 Left out on purpose: a service-account key as the credential, which would be a long-lived key in the yard, and the hosted yard's mint, whose OAuth client would need the `androidpublisher` scope allowed, which is Google's verification to pass.
 
 ## What was checked
@@ -78,6 +81,8 @@ Left out on purpose: a service-account key as the credential, which would be a l
 - The grants SETUP.md teaches, run as written, and the two presets as `pack show` prints them.
 - The setup card of SETUP.md, asked as a crew member in a scratch yard on 30 November 2026 (yardr build `7e16228e8164`) against the pack applied from a clean checkout: it is accepted, offers the two presets and the account, and shows the pack's login line. Asked by the operator, it is refused as needless, since the operator types the same steps.
 - That a source with no `check` is sent nothing by `yardr source check`: read in yardr's docs and its declaration parser, which refuses a check that is an update or takes a parameter. The pack has none for that reason.
+- The track names `production`, `beta`, `alpha` and `internal`, read from a live `tracks` answer of one app on 1 December 2026, the first live try of the connector.
+- A yard without gws, in a scratch yard on a `PATH` with no gws, brew or npm, on 2 December 2026 (yardr build `f43d08d4c345`): the plan names `install-gws` with its sha256, `yardr doctor` says gws is not on this machine, and `yardr pack install google-play` runs `install-gws`, which stops in one line for want of Homebrew or npm. The install itself was not run, since it fetches gws from the network, and the setup card was not asked.
 
 **Not checked: a live Play Console.** The stand-in follows Google's pages, not Google's answers. The first release is the real check. Look at:
 
@@ -99,7 +104,7 @@ yardr's own limits are per caller: 60 calls of a source an hour, 10 of them upda
 
 Run `./test` in this directory, or `sh .yardr/test` from the repository, which also runs `yardr pack check`. The test needs `jq`, `python3` and `yardr`, and fails if any is missing instead of skipping. It needs no network and no secret, never touches Google, and takes a few seconds. It has two parts:
 
-1. The mint's pin: `google-mint` is the file `testdata/google-mint.sha256` names, and is executable.
+1. The pins: `google-mint` is the file `testdata/google-mint.sha256` names, `install-gws` is the file `testdata/install-gws.sha256` names, and both are executable.
 2. The real yardr in a scratch yard. It applies the pack from this directory and reads the declaration back (`testdata/declaration.golden`), checks the copy of `google-mint` the apply makes, the presets and what SETUP.md says, runs the grants SETUP.md teaches exactly as written, and makes every case of `testdata/calls/*.case` through `yardr call` against the stand-in, which answers the fixtures of `testdata/answers`. Then it holds all the requests together to the checks above. The token is a made-up string, new for each run and printed by `testdata/fake-mint`. The test holds it to the stand-in, and out of every file of the yard and every output.
 
 `UPDATE_GOLDEN=1 ./test` writes the goldens again from what the programs print. Read the diff before you keep it.

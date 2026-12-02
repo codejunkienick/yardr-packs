@@ -123,7 +123,7 @@ calls:
     params:
       app: { type: string, pattern: '^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$', max: 255, log: true }
       edit: { type: string, pattern: "^[0-9A-Za-z_-]{1,64}$", max: 64, log: true }
-      track: { type: string, pattern: "^[A-Za-z0-9_:-]{1,64}$", max: 64, log: true }   # production, beta (open testing), qa (internal testing), a closed testing track's name, or a form factor's prefix:name such as wear:production
+      track: { type: string, pattern: "^[A-Za-z0-9_:-]{1,64}$", max: 64, log: true }   # production, beta (open testing), alpha (closed testing), internal (internal testing), another closed testing track's name, or a form factor's prefix:name such as wear:production
     request:
       method: GET
       path: /androidpublisher/v3/applications/{app}/edits/{edit}/tracks/{track}
@@ -186,3 +186,7 @@ calls:
       method: DELETE
       path: /androidpublisher/v3/applications/{app}/edits/{edit}
     # Google answers an empty JSON object.
+
+# The mint runs gws on this machine; GWS_BIN may name another copy.
+needs:
+  - { program: gws, env: GWS_BIN, install: [install-gws] }

@@ -2,14 +2,14 @@
 
 The pack adds Google Play to the yard as the declared source `google-play`. An agent can open an edit of an app, read its tracks, upload a bundle from a file, put it on a track as a draft release with release notes, and commit the edit. The commit saves the draft into the Play Console, where it waits until a person rolls it out. No call of this source rolls anything out. None can hold a commit's changes back from Google's review either, and README.md, "What a commit does about review", says why.
 
-**The pack was built from Google's pages, never against a live Play Console.** README.md says what was read and what was not run. Step 7 is the first real try.
+**The pack's workflow was built from Google's pages and has not been tried end to end against a live Play Console.** One read-only `tracks` request was made for one app on 1 December 2026; README.md says what was read and what remains untried. Step 7 is the first end-to-end try.
 
 **The yard acts as one Google account.** Every agent granted a call of this source reaches every app that account has rights on, whatever it asks for. Nobody is asked before a call is made, so the grant is the permission. The `stage` preset lets an agent put a draft on any track of those apps, production included, and commit it. Google says that with nothing in review the commit "will continue and send the new changes for publishing". No page of Google's says what that means for a draft, or whether it sends along what the Publishing overview holds under "Changes not yet sent for review". So grant `commit` only after the first commit has been made by hand and looked at (step 7).
 
 You need:
 
 - an app that already has a release in the Play Console. Google's API changes an existing app only, so the first upload is made in the Console;
-- gws and curl on the yard's machine, because the mint runs them, and the gws setup of `yardr docs google` (step 1);
+- gws and curl on the yard's machine, because the mint runs them, and the gws setup of `yardr docs google` (step 1). A yard without gws is told so by `yardr doctor` and the setup card, and `yardr pack install google-play` installs it;
 - a yardr that reads pack API 10 or later, which is what lets a call send a bundle as its raw body.
 
 Commands below call the pack's directory (the `google-play` directory of the yardr-packs checkout) `<pack dir>`.
@@ -43,7 +43,7 @@ Commands below call the pack's directory (the `google-play` directory of the yar
    ```
    On a yard that runs on the machine that signs in, no card is needed: the login is read where it stands.
 
-4. **The pack.** As the operator, in a terminal, from the yardr-packs checkout with nothing uncommitted in it. The setup card of step 5 is refused for a pack applied from a directory that has changed since. Read the plan first. It names one program, `google-mint`, with its sha256: a copy of the mint the four google packs of yardr bring, which the apply copies into the yard and does not run.
+4. **The pack.** As the operator, in a terminal, from the yardr-packs checkout with nothing uncommitted in it. The setup card of step 5 is refused for a pack applied from a directory that has changed since. Read the plan first. It names two programs with their sha256: `google-mint`, a copy of the mint the four google packs of yardr bring, and `install-gws`, a copy of the install they bring for gws. The apply copies both into the yard and runs neither.
    ```sh
    yardr pack check <pack dir>
    ```
@@ -116,9 +116,9 @@ Commands below call the pack's directory (the `google-play` directory of the yar
    ```
    `upload` answers the bundle's `versionCode` and `sha256`. Check the sha256 against the file's own, with `shasum -a 256 /path/to/app-release.aab` or `sha256sum`. Put the version code on the internal testing track as a draft, with its notes:
    ```sh
-   yardr call google-play release app=<package> edit=<edit> track=qa version=<versionCode> notes="What is new."
+   yardr call google-play release app=<package> edit=<edit> track=internal version=<versionCode> notes="What is new."
    ```
-   The other tracks are `production`, `beta` for open testing, and the name of a closed testing track. The notes are in `en-US` unless `language` says another, and at most 500 characters. Last, save the edit into the Play Console:
+   The other tracks are `production`, `beta` for open testing, `alpha` for the closed testing track of a new app, and the name of any other closed testing track. `tracks` lists the names the app has, so read them there rather than guess. The notes are in `en-US` unless `language` says another, and at most 500 characters. Last, save the edit into the Play Console:
    ```sh
    yardr call google-play commit app=<package> edit=<edit>
    ```

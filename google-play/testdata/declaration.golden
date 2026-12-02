@@ -310,5 +310,14 @@
       "GOOGLE_ACCOUNT"
     ]
   },
-  "name": "google-play"
+  "name": "google-play",
+  "needs": [
+    {
+      "env": "GWS_BIN",
+      "install": [
+        "install-gws"
+      ],
+      "program": "gws"
+    }
+  ]
 }

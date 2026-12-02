@@ -115,6 +115,14 @@ else
   grep -q 'INFOMANIAK_CHAT_TOKEN' SETUP.md && grep -q 'Bot accounts' SETUP.md && grep -q 'application/json' SETUP.md && grep -q 'scope.*kchat\|kchat.*scope' SETUP.md \
     && ! grep -q -e 'embeds no pack' -e 'no setup card' SETUP.md
   ok "SETUP.md names the variable, the bot accounts, the JSON pin and the manager token's kchat scope, and does not say the card is refused for lack of an embedded pack" $?
+  # The copy of the declaration SETUP.md has the operator write names the team,
+  # so the pack's .gitignore names it (the name read out of SETUP.md's sed line,
+  # not copied here: a copy would pass whatever SETUP teaches). An ignored copy
+  # no longer stops a setup card, which would put the placeholder back over the
+  # team's address, so SETUP.md says not to ask one.
+  copyname=$(sed -n 's|.*> <pack dir>/\([A-Za-z0-9.-]*\.local\.yaml\)$|\1|p' SETUP.md)
+  [ -n "$copyname" ] && grep -qxF "$copyname" .gitignore && grep -q 'Do not ask a setup card for this pack' SETUP.md
+  ok "the pack's .gitignore names the copy SETUP.md writes (${copyname:-none found}), and SETUP.md says not to ask a setup card for this pack" $?
 
   # -- the grants SETUP.md teaches, run as written (read out of
   # SETUP.md, not copied here: a copy would pass whatever SETUP

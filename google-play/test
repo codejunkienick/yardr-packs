@@ -7,6 +7,9 @@
 #   mint   google-mint, the file the pack carries beside its declaration, is
 #          held to the sha256 pinned in testdata/google-mint.sha256: a copy
 #          of yardr's own, which yardr's four-copy test does not see.
+#   install install-gws, the install the declaration's needs names for gws, is
+#          held to the sha256 pinned in testdata/install-gws.sha256 the same
+#          way: a copy of yardr's own, which that test does not see either.
 #   core   testdata/core.sh: the real yardr in a scratch yard. The declaration
 #          as the yard reads it, the mint the apply copies, the presets and the
 #          grants SETUP.md teaches, and each testdata/calls/*.case, one `yardr
@@ -87,6 +90,13 @@ pinned=$(grep -v '^[[:space:]]*#' testdata/google-mint.sha256 | tr -d '[:space:]
 ok "google-mint is the one pinned in testdata/google-mint.sha256 (yardr's packs/google-drive/google-mint)" $? "its sha256 is $(sha256 google-mint) and the pin is '$pinned': read testdata/google-mint.sha256 for what to do"
 [ -x google-mint ]
 ok "google-mint is executable" $?
+
+# ---- install -------------------------------------------------------------------
+pinned_install=$(grep -v '^[[:space:]]*#' testdata/install-gws.sha256 | tr -d '[:space:]')
+[ -n "$pinned_install" ] && [ "$(sha256 install-gws)" = "$pinned_install" ]
+ok "install-gws is the one pinned in testdata/install-gws.sha256 (yardr's packs/google-mail/install-gws)" $? "its sha256 is $(sha256 install-gws) and the pin is '$pinned_install': read testdata/install-gws.sha256 for what to do"
+[ -x install-gws ]
+ok "install-gws is executable" $?
 
 # ---- core ----------------------------------------------------------------------
 . ./testdata/core.sh

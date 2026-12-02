@@ -2,9 +2,9 @@
 release
 app=com.example.app
 edit=05360263870413764234
-track=qa
+track=internal
 version=43
 language=de-DE
 notes=Fehlerbehebungen und ein schnellerer Start.
 === answer
-@track-qa-draft
+@track-internal-draft

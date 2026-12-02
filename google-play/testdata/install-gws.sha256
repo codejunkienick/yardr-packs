@@ -1,0 +1,10 @@
+# The sha256 of install-gws, which ./test holds the pack's copy to.
+#
+# install-gws is a byte-for-byte copy of packs/google-mail/install-gws in the
+# yardr repository at commit 0a7ea031c (main on 1 December 2026): the install the
+# declaration's needs names for gws, the same bytes in the four google packs
+# there. yardr's own test (TestGoogleMintCopiesAgree) holds those four to one
+# text and does not see this fifth copy. So when the install changes in yardr,
+# this copy does not follow by itself: copy the new file over install-gws, read
+# the change, and put its sha256 below with the commit it came from above.
+efb55323d6af5fbb257180d0124cff5151173403f277e10eab826978544094f1

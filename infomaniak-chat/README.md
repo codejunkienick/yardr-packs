@@ -24,6 +24,7 @@ screen first of all.
 | `infomaniak-chat/normalize` | the program: a verified outgoing-webhook body to the yard's envelope |
 | `infomaniak-chat/thread` | the program: `reply`, `posted` and `read` in a heard thread |
 | `SETUP.md` | what the operator does: the bot, the team's address, the tokens, the webhook, the identities, the grants, a check |
+| `.gitignore` | keeps the operator's copy of the declaration, `infomaniak-chat.local.yaml`, out of any commit: it names the team (SETUP.md, step 2) |
 | `test`, `testdata/` | the pack's tests, a stand-in for the service, its fixtures and the goldens |
 
 The programs need `bash`, `curl` and `jq`. The test also needs
@@ -166,13 +167,15 @@ as its address and `whoami` as its check call, the token
 `INFOMANIAK_CHAT_TOKEN` to type unseen, and one option per preset,
 `read` and `post`. It makes no hook. With SETUP.md step 2's copy of
 the declaration added, the same ask is refused for the uncommitted file;
-with the copy ignored by git it is taken, and shows the team's address
-going back to the placeholder. Asked by the operator it is refused
-("needs no approval: the operator applies, keys and grants it in a
-terminal"), and a preset on the command line is refused ("no embedded
-connector declares it, so no preset names its calls"). No card was
-answered: an answer is typed at a terminal. So SETUP.md keeps the
-terminal apply and a card for each token, the hook and each grant.
+with the copy ignored by git, as the pack's `.gitignore` has it, it is
+taken, and shows the team's address going back to the placeholder.
+Asked by the operator it is refused ("needs no approval: the operator
+applies, keys and grants it in a terminal"), and a preset on the
+command line is refused ("no embedded connector declares it, so no
+preset names its calls"). No card was answered: an answer is typed at
+a terminal. So SETUP.md keeps the terminal apply, says not to ask a
+card for this pack, and has a card for each token, the hook and each
+grant.
 
 **Not tried against the live service,** and what the first live run
 (SETUP.md) must confirm:

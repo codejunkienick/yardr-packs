@@ -74,8 +74,9 @@ else
          and .credential.mint_command == ["google-mint"] and .credential.mint_scopes == ["https://www.googleapis.com/auth/androidpublisher"]
          and .credential.mint == ["GOOGLE_ACCOUNT"] and .credential.not_secret == ["GOOGLE_ACCOUNT"] and .credential.bound == ["GOOGLE_ACCOUNT"]
          and (.credential.login.run | length) == 2 and (.credential.login.run[0] | test("^gws auth login --scopes https://www.googleapis.com/auth/androidpublisher$"))
-         and .credential.login.run[1] == "gws auth export --unmasked"' "$core/declaration.json" >/dev/null
-  ok "the declaration is Google Play's base with seven calls (two GET reads; POST an edit, POST a bundle, PUT a release, POST a commit, DELETE an edit), every path an edit's, a release's status is the fixed draft with no status parameter, a commit's one query is fixed with no parameter for it and no call sends changesNotSentForReview, a bundle is the file alone as the body, and the credential is a Bearer token minted by google-mint for the androidpublisher scope" $?
+         and .credential.login.run[1] == "gws auth export --unmasked"
+         and .needs == [{"program": "gws", "env": "GWS_BIN", "install": ["install-gws"]}]' "$core/declaration.json" >/dev/null
+  ok "the declaration is Google Play's base with seven calls (two GET reads; POST an edit, POST a bundle, PUT a release, POST a commit, DELETE an edit), every path an edit's, a release's status is the fixed draft with no status parameter, a commit's one query is fixed with no parameter for it and no call sends changesNotSentForReview, a bundle is the file alone as the body, the credential is a Bearer token minted by google-mint for the androidpublisher scope, and it needs gws, installed by install-gws" $?
 
   # The call's body being one file alone is API 10's, so the pack says so: a
   # yardr that reads less is told to upgrade, and not left to misread upload.
@@ -114,10 +115,10 @@ else
   # Both docs carry Google's own sentence on the query the commit sends, that with
   # nothing in review it "will continue and send the new changes for publishing":
   # the pack cannot keep a commit from sending, and the operator is told so.
-  grep -q 'yardr call google-play release app=<package> edit=<edit> track=qa ' SETUP.md && grep -q 'Publishing overview' SETUP.md \
+  grep -q 'yardr call google-play release app=<package> edit=<edit> track=internal ' SETUP.md && grep -q 'Publishing overview' SETUP.md \
     && grep -q 'grant `commit` only after the first commit' SETUP.md && grep -q 'Make the first one by hand' SETUP.md \
     && grep -q 'will continue and send the new changes for publishing' SETUP.md && grep -q 'will continue and send the new changes for publishing' README.md
-  ok "SETUP.md has the first commit made by hand on the internal testing track (track=qa) with the Publishing overview looked at, and commit granted only after it, and SETUP.md and README.md say Google's words on what the commit sends" $?
+  ok "SETUP.md has the first commit made by hand on the internal testing track (track=internal) with the Publishing overview looked at, and commit granted only after it, and SETUP.md and README.md say Google's words on what the commit sends" $?
 
   # -- the grants SETUP.md teaches, run as written. They are read out of
   # SETUP.md and not copied here: a copy would pass whatever SETUP teaches, and
@@ -157,7 +158,9 @@ else
   # Google's. The paths stay Google's own, so that the requests the stand-in sees
   # are shaped as the service's.
   mkdir -p "$core/mine"
-  cp "$here/google-mint" "$core/mine/"
+  # The files the declaration names stand beside it: the mint, and the install
+  # its needs names for gws.
+  cp "$here/google-mint" "$here/install-gws" "$core/mine/"
   # The bundle over the call's 200 MiB, which yardr refuses before anything is
   # sent: a sparse file, so that the test writes nothing of it.
   dd if=/dev/null of="$core/big.aab" bs=1 count=0 seek=209715201 2>/dev/null

@@ -68,20 +68,17 @@ live run to confirm, the outgoing webhook's creation screen first.
    ```sh
    yardr pack apply <pack dir>
    ```
-   **The setup card is not used for this pack.** yardr takes `--setup
-   infomaniak-chat` for a pack applied from a clean checkout, but the
-   copy below names the team and is not committed, and a card is
-   refused for a directory with an uncommitted file (tried in a
-   scratch yard on 1 December 2026, yardr build `0bf7e9c50b19`). With
-   the copy ignored by git the card is taken, and it would apply the
-   declaration as committed, with the placeholder address, over the
-   team's, and try the token against the placeholder. So the apply
-   above is the operator's. The token (step 3), the hook (step 6) and
-   each grant (step 8) are asked for on a card each by a crew member.
-   Write the team's address into a copy of the declaration, beside the
-   original so that the programs it names are found, and add the copy.
-   The copy is the operator's; keep it out of any commit, since it
-   names the team:
+   **Do not ask a setup card for this pack.** yardr would take one,
+   since git ignores the copy below, and the card applies the
+   declaration as committed: it puts the placeholder address back over
+   the team's and pairs the token with the placeholder (README.md
+   says what was tried). So the apply above is the operator's, in a
+   terminal. The token (step 3), the hook (step 6) and each grant
+   (step 8) are asked for on a card each by a crew member. Write the
+   team's address into a copy of the declaration, beside the original
+   so that the programs it names are found, and add the copy. The
+   copy is the operator's, and the pack's `.gitignore` keeps it out of
+   any commit, since it names the team:
    ```sh
    sed 's|^base: .*|base: https://<team>.kchat.infomaniak.com|' <pack dir>/infomaniak-chat.yaml > <pack dir>/infomaniak-chat.local.yaml
    ```

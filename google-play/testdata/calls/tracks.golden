@@ -33,7 +33,7 @@ GET /androidpublisher/v3/applications/com.example.app/edits/05360263870413764234
           ]
         }
       ],
-      "track": "qa"
+      "track": "internal"
     }
   ]
 }
