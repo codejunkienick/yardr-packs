@@ -25,11 +25,13 @@ Every call takes `app`, the package name. Every call but `open` takes `edit`, th
 | `tracks` | read | `app`, `edit` | `tracks`: every track, those with no release too, each with its releases. |
 | `track` | read | `app`, `edit`, `track` | one track and its releases. |
 | `upload` | update | `app`, `edit`, `bundle` | `versionCode` and `sha256` of the bundle Google read. The bundle is a local file, at most 200 MiB. |
-| `release` | update | `app`, `edit`, `track`, `version`, `notes`; `language` | the track, with the draft release on it. |
+| `release` | update | `app`, `edit`, `track`, `version`, `notes`; `language`, `name` | the track, with the draft release on it. |
 | `commit` | update | `app`, `edit` | the edit's `id`. |
 | `abandon` | update | `app`, `edit` | an empty object. |
 
 A call's answer is kept as Google gives it, within yardr's bound of 64 KB. `release` puts one draft release on the track: the `version` code `upload` answered, and `notes` in `language` (`en-US` unless given), at most 500 characters. That bound is the pack's: the pages read do not state Google's own. `track` is `production`, `beta` for open testing, `internal` for internal testing, `alpha` for the closed testing track of a new app, another closed testing track's own name, or a form factor's `prefix:name` such as `wear:production`. `tracks` lists the names an app has, so read them there rather than guess.
+
+A release's title in the Play Console is its `name`. Given, it is sent as the release's `name`: free text of at most 100 characters. As with the 500 of the notes, the bound is the pack's, since no page read gives Google's own. Left out, no name is sent, and Google makes the title from the bundle's version name alone: `0.1` for a bundle whose version name is 0.1. A release made in the Console was seen titled with the version code first, `200 (0.1)`. To title a draft that way, write it: `name="207 (0.1)"` for version code 207 and version name 0.1. The pack does not derive a title from the bundle. Google does not require a name to be unique, and its Console help says: "The release name is used only in Play Console and is not visible to users."
 
 ## What a commit does about review
 
@@ -72,6 +74,7 @@ Left out on purpose: a service-account key as the credential, which would be a l
 ## What was checked
 
 - Google's Play Developer API pages, read on 30 November 2026: the discovery document (`https://www.googleapis.com/discovery/v1/apis/androidpublisher/v3/rest`, revision 20261130) for every address, parameter, field and enum used; the reference pages for `edits.insert`, `edits.delete`, `edits.commit` (updated 18 March 2026), `edits.tracks` `list`, `get` and `update`, and `edits.bundles.upload`; and the guides "Edits", "Tracks" (its "Draft releases" section is what `release` does) and "Uploading Files". The head of `google-play.yaml` says what held and what differs from the first plan for the pack.
+- A release's `name`, read again on 5 December 2026: the discovery document (revision 20261203), the reference page for `edits.tracks`, the Tracks guide's draft example, and the Play Console help "Prepare and roll out a release" (`support.google.com/googleplay/android-developer/answer/9859348`). The reference page's words for it are "The release name. Not required to be unique. If not set, the name is generated from the APK's versionName. If the release contains multiple APKs, the name is generated from the date." The discovery document says the same, with `version_name`. None of those pages gives it a length. The goldens of `release` and `release-name` hold the two calls: the first sends no name and the second sends one.
 - Google's Play Console help page on user permissions (`support.google.com/googleplay/android-developer/answer/9844686`), read on 30 November 2026: where to invite a user, and the names of the two release rights SETUP.md gives.
 - Google's Play Console help page "Publishing overview" (`support.google.com/googleplay/android-developer/answer/9859654`) and the Android Developers Blog post of 24 January 2023 on controlling when changes are sent for review, read on 30 November 2026: what waits under "Changes not yet sent for review", the rejected-update example, and that updates on the internal testing track "are not subject to reviews".
 - The four vendor pages named under "What a commit does about review", read on 30 November 2026. They are all the pack knows of how the live API answers `changesNotSentForReview`.
@@ -92,9 +95,10 @@ Left out on purpose: a service-account key as the credential, which would be a l
 - the upload as a simple upload, `uploadType=media`, with the bundle as the whole body. Google's "Uploading Files" page offers it for "smaller files, for example, 5 MB or less" and recommends resumable upload for most applications. The method's own entry in the discovery document lists both. A bundle of 22 MB goes in one request here, which a declared call cannot do any other way, under yardr's five minutes where Google advises two. A link that breaks mid-upload means the call is made again from the start.
 - a draft release on a track that already has a release: the body names only the new version, as Google's draft example does, and whether Google keeps the older release as it was.
 - a form factor track such as `wear:production`. yardr sends the colon as it stands in the path, and how Google's front end reads a colon in the last segment of a path was not tried.
-- the bounds the pack sets and the pages do not state: 500 characters of notes, 255 of a package name, and the 200 MiB of a bundle. The discovery document gives the upload method a larger maximum, 50 GiB.
+- the bounds the pack sets and the pages do not state: 500 characters of notes, 100 of a release name, 255 of a package name, and the 200 MiB of a bundle. The discovery document gives the upload method a larger maximum, 50 GiB.
 - the commit: that `changesInReviewBehavior=ERROR_IF_IN_REVIEW` alone is accepted for an app in good standing, that a commit with no change in review lands the draft in the Console as a draft, and what review it starts, if any, of the draft or of what the Console holds unsent. Google's description of the query and the vendors' reports are what is known of the live API, and no vendor is Google. The first commit, by hand (SETUP.md, step 7), answers it.
 - that the draft shows in the Console as a draft with its notes, and that sending it for review there works as usual.
+- that a `name` is the draft's title in the Console as it was sent: the stand-in shows the body alone, and no release had been made with a name when this was written.
 
 ## Limits
 

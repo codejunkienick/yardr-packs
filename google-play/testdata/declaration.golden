@@ -142,7 +142,7 @@
       }
     },
     {
-      "about": "Put an uploaded bundle on a track as a draft release with its notes, in the edit. A draft goes nowhere until a person rolls it out in the Play Console.",
+      "about": "Put an uploaded bundle on a track as a draft release with its notes and, if given, its name, the title the Play Console shows for it, in the edit. A draft goes nowhere until a person rolls it out in the Play Console.",
       "answer": {
         "max": 65536,
         "select": [
@@ -194,12 +194,19 @@
           "max": 500,
           "name": "notes",
           "type": "string"
+        },
+        {
+          "max": 100,
+          "name": "name",
+          "optional": true,
+          "type": "string"
         }
       ],
       "request": {
         "body": {
           "releases": [
             {
+              "name": "{name}",
               "releaseNotes": [
                 {
                   "language": "{language}",

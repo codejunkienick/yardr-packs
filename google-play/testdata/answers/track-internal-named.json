@@ -1,0 +1,16 @@
+{
+  "track": "internal",
+  "releases": [
+    {
+      "name": "207 (0.1)",
+      "versionCodes": ["207"],
+      "releaseNotes": [
+        {
+          "language": "en-US",
+          "text": "Bug fixes and a faster start."
+        }
+      ],
+      "status": "draft"
+    }
+  ]
+}

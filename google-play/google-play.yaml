@@ -19,10 +19,23 @@
 #     same path with /upload in front and uploadType=media. The method accepts
 #     application/octet-stream and answers {versionCode, sha1, sha256}.
 #   - an edit is {id, expiryTimeSeconds}, both strings. A track is {track,
-#     releases}, a release {versionCodes, releaseNotes, status}, a version code a
-#     string, a note {language, text}. The status draft means the release's
+#     releases}, a release {name, versionCodes, releaseNotes, status}, a version
+#     code a string, a note {language, text}. The status draft means the release's
 #     bundles are not being served to users.
 #   - the scope https://www.googleapis.com/auth/androidpublisher, and no other.
+#
+# A release's name was read again on 5 December 2026: the discovery document
+# (revision 20261203), the reference page for edits.tracks, the Tracks guide and
+# the Play Console's help "Prepare and roll out a release". The reference page
+# says: "The release name. Not required to be unique. If not set, the name is
+# generated from the APK's versionName. If the release contains multiple APKs,
+# the name is generated from the date." The discovery document has the same,
+# with version_name. The guide's draft example puts the name in the release,
+# beside versionCodes and status, and the help says it "is used only in Play
+# Console and is not visible to users". None of them gives it a length, so the
+# bound on name below is the pack's. release sends the name when the call gives
+# one and none when it does not: the title is then Google's, made from the
+# bundle's version name alone.
 #
 # What differs from the first plan for this pack is the commit. The plan had it
 # send changesNotSentForReview=true, to keep the edit's changes out of review.
@@ -145,7 +158,7 @@ calls:
     answer: { select: [versionCode, sha256] }   # the version code, a number, goes into release as version
   release:
     kind: update
-    about: Put an uploaded bundle on a track as a draft release with its notes, in the edit. A draft goes nowhere until a person rolls it out in the Play Console.
+    about: Put an uploaded bundle on a track as a draft release with its notes and, if given, its name, the title the Play Console shows for it, in the edit. A draft goes nowhere until a person rolls it out in the Play Console.
     params:
       app: { type: string, pattern: '^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$', max: 255, log: true }
       edit: { type: string, pattern: "^[0-9A-Za-z_-]{1,64}$", max: 64, log: true }
@@ -153,13 +166,16 @@ calls:
       version: { type: string, pattern: "^[0-9]{1,10}$", max: 10, log: true }   # the bundle's version code as upload answered it; Google takes version codes as strings
       language: { type: string, pattern: "^[a-z]{2,3}(-[A-Z]{2})?$", max: 6, default: "en-US", log: true }   # the notes' language, a BCP-47 tag as the Play Console writes it
       notes: { type: string, max: 500 }   # what is new, free text: its value is in no event. 500 is the pack's bound: the pages read do not state Google's own
+      name: { type: string, max: 100, optional: true }   # the release's title in the Play Console, free text as notes is: its value is in no event. Left out, none is sent and Google titles the draft by the bundle's version name alone. 100 is the pack's bound: the pages read do not state Google's own
     request:
       method: PUT
       path: /androidpublisher/v3/applications/{app}/edits/{edit}/tracks/{track}
       # The status is the fixed string draft: no parameter makes another, so a
       # release is never rolled out through this call. Google takes the whole
-      # track in the body and its releases as the changes asked for.
-      body: { track: "{track}", releases: [{ versionCodes: ["{version}"], status: "draft", releaseNotes: [{ language: "{language}", text: "{notes}" }] }] }
+      # track in the body and its releases as the changes asked for. The name is
+      # the one key that is not always there: an optional parameter with no
+      # default is left out of the body, key and all, when the call gives none.
+      body: { track: "{track}", releases: [{ name: "{name}", versionCodes: ["{version}"], status: "draft", releaseNotes: [{ language: "{language}", text: "{notes}" }] }] }
     answer: { select: [track, releases] }
   commit:
     kind: update

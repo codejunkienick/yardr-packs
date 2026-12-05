@@ -3,6 +3,6 @@
 1
 --- stdout
 {
-  "error": "source google-play, call release: \"userFraction\" is no parameter of the call (it takes: app, edit, track, version, language, notes)"
+  "error": "source google-play, call release: \"userFraction\" is no parameter of the call (it takes: app, edit, track, version, language, notes, name)"
 }
 --- stderr

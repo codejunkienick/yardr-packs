@@ -61,8 +61,8 @@ else
                "POST /androidpublisher/v3/applications/{app}/edits/{edit}:commit",
                "DELETE /androidpublisher/v3/applications/{app}/edits/{edit}"])
          and ([.calls[] | .request.path] | all(test("^(/upload)?/androidpublisher/v3/applications/\\{app\\}/edits(/\\{edit\\}(:commit|/tracks(/\\{track\\})?|/bundles)?)?$")))
-         and ([.calls[] | select(.name == "release") | .request.body] == [{"track": "{track}", "releases": [{"versionCodes": ["{version}"], "status": "draft", "releaseNotes": [{"language": "{language}", "text": "{notes}"}]}]}])
-         and ([.calls[] | select(.name == "release") | .params[] | .name] == ["app", "edit", "track", "version", "language", "notes"])
+         and ([.calls[] | select(.name == "release") | .request.body] == [{"track": "{track}", "releases": [{"name": "{name}", "versionCodes": ["{version}"], "status": "draft", "releaseNotes": [{"language": "{language}", "text": "{notes}"}]}]}])
+         and ([.calls[] | select(.name == "release") | .params[] | .name] == ["app", "edit", "track", "version", "language", "notes", "name"])
          and ([.calls[] | select(.name == "commit") | .request.query] == [[{"key": "changesInReviewBehavior", "value": "ERROR_IF_IN_REVIEW"}]])
          and ([.calls[] | .request.query // [] | .[] | .key] | index("changesNotSentForReview") == null)
          and ([.calls[] | select(.name == "commit") | .params[] | .name] == ["app", "edit"])
@@ -119,6 +119,10 @@ else
     && grep -q 'grant `commit` only after the first commit' SETUP.md && grep -q 'Make the first one by hand' SETUP.md \
     && grep -q 'will continue and send the new changes for publishing' SETUP.md && grep -q 'will continue and send the new changes for publishing' README.md
   ok "SETUP.md has the first commit made by hand on the internal testing track (track=internal) with the Publishing overview looked at, and commit granted only after it, and SETUP.md and README.md say Google's words on what the commit sends" $?
+  # That release line names the release too, as the Console would title it, so
+  # that the operator sees `name` where the first release is made.
+  grep -q '^   yardr call google-play release app=<package> edit=<edit> track=internal version=<versionCode> notes="What is new." name="207 (0.1)"$' SETUP.md
+  ok "SETUP.md's release line, step 7, gives name=\"207 (0.1)\" beside the notes" $?
 
   # -- the grants SETUP.md teaches, run as written. They are read out of
   # SETUP.md and not copied here: a copy would pass whatever SETUP teaches, and
@@ -251,11 +255,14 @@ else
     ! grep -E '^[A-Z]+ ' "$core/all.golden" | grep -vE '^(POST /androidpublisher/v3/applications/com\.example\.app/edits|GET /androidpublisher/v3/applications/com\.example\.app/edits/[0-9A-Za-z_-]+/tracks(/[A-Za-z0-9_:%-]+)?|POST /upload/androidpublisher/v3/applications/com\.example\.app/edits/[0-9A-Za-z_-]+/bundles\?uploadType=media|PUT /androidpublisher/v3/applications/com\.example\.app/edits/[0-9A-Za-z_-]+/tracks/[A-Za-z0-9_:%-]+|POST /androidpublisher/v3/applications/com\.example\.app/edits/[0-9A-Za-z_-]+:commit\?[A-Za-z=&_]+|DELETE /androidpublisher/v3/applications/com\.example\.app/edits/[0-9A-Za-z_-]+)$' | grep -q .
     ok "every request is an open, a read of the tracks, an upload of a bundle, a PUT of a track, a commit or a DELETE of an edit, at the documented address" $?
     # Every PUT carries only draft releases: the test's own cases include a
-    # notes value that looks like JSON and a status argument, and neither may
-    # change it.
+    # notes value and a name that look like JSON and a status argument, and none
+    # may change it. A release has no key but its version codes, its notes and
+    # its status, and a name where the call gave one: the cases without one
+    # send none, and the one with one sends it.
     awk '/^[A-Z]+ \//{ m = $1 } m == "PUT" && /^  body: /{ sub(/^  body: /, ""); print }' "$core/all.golden" >"$core/puts"
-    [ "$(grep -c . "$core/puts")" -gt 1 ] && jq -s -e 'all(.[]; (.releases | length) == 1 and all(.releases[]; .status == "draft" and (keys | sort) == ["releaseNotes", "status", "versionCodes"]) and (keys | sort) == ["releases", "track"])' "$core/puts" >/dev/null
-    ok "every PUT ($(grep -c . "$core/puts")) is one release with the status draft and nothing else of the release but its version codes and notes" $?
+    [ "$(grep -c . "$core/puts")" -gt 1 ] && jq -s -e 'all(.[]; (.releases | length) == 1 and all(.releases[]; .status == "draft" and ((keys | sort) | IN(["releaseNotes", "status", "versionCodes"], ["name", "releaseNotes", "status", "versionCodes"]))) and (keys | sort) == ["releases", "track"])
+                                                       and ([.[] | .releases[] | has("name")] | any) and ([.[] | .releases[] | has("name") | not] | any)' "$core/puts" >/dev/null
+    ok "every PUT ($(grep -c . "$core/puts")) is one release with the status draft and nothing else of the release but its version codes and notes, and a name where the call gave one" $?
     # Every commit asks the one query and no other, whatever else the cases tried:
     # a commit left without it would cancel a review in progress.
     commits=$(grep -c '^POST .*:commit' "$core/all.golden")

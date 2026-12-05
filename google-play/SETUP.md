@@ -114,11 +114,11 @@ Commands below call the pack's directory (the `google-play` directory of the yar
    ```sh
    yardr call google-play upload app=<package> edit=<edit> bundle=/path/to/app-release.aab
    ```
-   `upload` answers the bundle's `versionCode` and `sha256`. Check the sha256 against the file's own, with `shasum -a 256 /path/to/app-release.aab` or `sha256sum`. Put the version code on the internal testing track as a draft, with its notes:
+   `upload` answers the bundle's `versionCode` and `sha256`. Check the sha256 against the file's own, with `shasum -a 256 /path/to/app-release.aab` or `sha256sum`. Put the version code on the internal testing track as a draft, with its notes and its name:
    ```sh
-   yardr call google-play release app=<package> edit=<edit> track=internal version=<versionCode> notes="What is new."
+   yardr call google-play release app=<package> edit=<edit> track=internal version=<versionCode> notes="What is new." name="207 (0.1)"
    ```
-   The other tracks are `production`, `beta` for open testing, `alpha` for the closed testing track of a new app, and the name of any other closed testing track. `tracks` lists the names the app has, so read them there rather than guess. The notes are in `en-US` unless `language` says another, and at most 500 characters. Last, save the edit into the Play Console:
+   The other tracks are `production`, `beta` for open testing, `alpha` for the closed testing track of a new app, and the name of any other closed testing track. `tracks` lists the names the app has, so read them there rather than guess. The notes are in `en-US` unless `language` says another, and at most 500 characters. `name` is the draft's title in the Play Console, at most 100 characters. Google's help says it is used only in the Console and is not visible to users. Left out, Google titles the draft by the bundle's version name alone: `0.1` for a bundle whose version name is 0.1. A release made in the Console was seen titled with the version code first, `200 (0.1)`. The `207 (0.1)` above is that form for version code 207 and version name 0.1: write your bundle's own, or a title of your own. Last, save the edit into the Play Console:
    ```sh
    yardr call google-play commit app=<package> edit=<edit>
    ```
